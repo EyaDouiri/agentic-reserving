@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Un agent d'investigation actuarielle qui explique pourquoi un portefeuille non-vie est en perte.">
+  <title>Reserving Investigator — Pourquoi ce portefeuille perd-il de l'argent ?</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/investigation" data-view-link="investigation" aria-label="Reserving Investigator, accueil">
+      <span class="brand-mark">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M4 24 13 7l5 8 4-5 6 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 28h24" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>
+        </svg>
+      </span>
+      <span class="brand-text">Reserving <em>Investigator</em></span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navigation principale">
+      <button class="nav-link is-active" data-view-link="investigation">Investigation</button>
+      <button class="nav-link" data-view-link="portfolios">Portefeuilles</button>
+      <button class="nav-link" data-view-link="evaluation">Évaluation</button>
+      <button class="nav-link" data-view-link="methode">Méthode</button>
+    </nav>
+
+    <div class="topbar-right">
+      <span class="data-pill"><span class="data-dot"></span> CAS CLRD</span>
+      <span class="api-status" id="apiStatus"><span class="api-dot"></span><span>API</span></span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- ============================= INVESTIGATION ============================= -->
+    <section class="view" id="view-investigation">
+      <section class="workbench-heading">
+        <div><p class="eyebrow"><span></span> Analyse de portefeuille</p><h1>Réserves et résultat technique</h1>
+          <p>Jeu de données CAS CLRD · triangles agrégés · montants en milliers de dollars</p></div>
+        <div class="workbench-stats"><span><b id="heroTotal">—</b> portefeuilles</span><span><b id="heroLobs">—</b> branches</span><span><b id="heroNegative">—</b> résultats négatifs*</span></div>
+      </section>
+      <section class="workspace" id="workspace">
+        <aside class="picker card">
+          <div class="card-head">
+            <div>
+              <p class="section-kicker">01 · Sélection</p>
+              <h2>Portefeuille</h2>
+            </div>
+            <span class="pill pill-muted" id="catalogPill">chargement</span>
+          </div>
+
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+            <input type="search" id="portfolioSearch" placeholder="Rechercher un assureur…" autocomplete="off">
+          </div>
+
+          <div class="filter-row">
+            <label class="select-wrap">
+              <span class="sr-only">Branche</span>
+              <select id="lobFilter">
+                <option value="">Toutes les branches</option>
+              </select>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="negativeOnly" checked>
+              <span class="switch-track"><span></span></span>
+              Négatifs
+            </label>
+          </div>
+
+          <div class="premium-filter">
+            <div class="premium-head">
+              <label for="minPremium">Prime totale minimale</label>
+              <output id="minPremiumLabel">0 $</output>
+            </div>
+            <input type="range" id="minPremium" min="0" max="120000000" step="1000000" value="0">
+          </div>
+
+          <div class="quick-picks" id="quickPicks" aria-label="Cas de démonstration"></div>
+
+          <div class="list-meta">
+            <span id="listCount">—</span>
+            <span class="list-sort">triés par perte</span>
+          </div>
+          <div class="portfolio-list" id="portfolioList" role="listbox" aria-label="Portefeuilles"></div>
+
+          <div class="picker-foot">
+            <span id="catalogNote">Catalogue local</span>
+            <button class="text-btn" id="openCatalog">Voir tout</button>
+          </div>
+        </aside>
+
+        <div class="investigation">
+          <div class="empty-state card" id="emptyState">
+            <div class="empty-visual" aria-hidden="true" hidden>
+              <div class="orbit orbit-a"></div>
+              <div class="orbit orbit-b"></div>
+              <div class="empty-core">
+                <svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+              </div>
+              <span class="orbit-dot dot-a"></span>
+              <span class="orbit-dot dot-b"></span>
+              <span class="orbit-dot dot-c"></span>
+            </div>
+            <p class="section-kicker">02 · Investigation</p>
+            <h2>Sélectionner un portefeuille</h2>
+            <p class="empty-lede">
+              L’agent vérifie le résultat, examine les années contributrices et le
+              développement des sinistres, puis teste la stabilité des ultimes.
+              Chaque conclusion renvoie aux sorties d’outils qui l’étayent.
+            </p>
+            <div class="empty-steps" hidden>
+              <div><span>1</span><strong>Constater</strong><p>Primes, ultimes, frais, résultat.</p></div>
+              <div><span>2</span><strong>Localiser</strong><p>Années et délais qui portent la perte.</p></div>
+              <div><span>3</span><strong>Expliquer</strong><p>Causes citées, chiffres sourcés.</p></div>
+            </div>
+            <div class="demo-row" id="demoRow"></div>
+          </div>
+
+          <div class="selection-card card" id="selectionCard" hidden>
+            <div id="selectionBody"></div>
+          </div>
+
+          <div class="run-card card" id="runCard" hidden>
+            <div class="run-head">
+              <div class="run-title">
+                <span class="run-state-dot" id="runStateDot"></span>
+                <div>
+                  <p class="section-kicker" id="runKicker">Investigation</p>
+                  <h2 id="runTitle">Trace en direct</h2>
+                </div>
+              </div>
+              <div class="run-actions">
+                <span class="run-timer" id="runTimer">0,0 s</span>
+                <a class="icon-btn" id="exportBtn" href="#" title="Exporter le JSON" aria-label="Exporter le JSON" hidden>
+                  <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+                </a>
+                <button class="icon-btn" id="newRunBtn" title="Nouvelle investigation" aria-label="Nouvelle investigation" hidden>
+                  <svg viewBox="0 0 24 24"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M5.5 15a7 7 0 0 0 11.7 2.5L20 14M4 10l2.8-3.5A7 7 0 0 1 18.5 9"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="run-progress"><span id="runProgress"></span></div>
+            <div class="run-meta" id="runMeta"></div>
+
+            <div class="tabs" role="tablist" aria-label="Résultats de l'investigation">
+              <button class="tab" data-tab="synthese" role="tab">Rapport</button>
+              <button class="tab is-active" data-tab="trace" role="tab">Conversation</button>
+              <button class="tab" data-tab="preuves" role="tab">Sources</button>
+              <button class="tab" data-tab="json" role="tab">Données</button>
+            </div>
+
+            <div class="tab-panel" id="tab-synthese" role="tabpanel"></div>
+            <div class="tab-panel is-active" id="tab-trace" role="tabpanel"></div>
+            <div class="tab-panel" id="tab-preuves" role="tabpanel"></div>
+            <div class="tab-panel" id="tab-json" role="tabpanel"></div>
+            <form class="chat-composer" id="chatForm">
+              <label class="sr-only" for="chatQuestion">Votre question sur ce portefeuille</label>
+              <div class="chat-compose-row">
+                <textarea id="chatQuestion" rows="2" maxlength="2000"
+                          placeholder="Posez une question sur ce portefeuille…" required></textarea>
+                <button class="btn chat-send" id="chatSend" type="submit">Envoyer</button>
+              </div>
+              <p>Entrée pour envoyer · Maj + Entrée pour aller à la ligne</p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============================= PORTEFEUILLES ============================= -->
+    <section class="view page-view" id="view-portfolios" hidden>
+      <header class="page-head">
+        <div>
+          <p class="eyebrow"><span></span> Catalogue</p>
+          <h1>Les portefeuilles CAS</h1>
+          <p class="page-lede">
+            775 couples assureur × branche, 10 années de survenance, 10 délais.
+            Le résultat technique est calculé avec la même hypothèse de frais que l'agent.
+          </p>
+        </div>
+        <div class="page-head-actions">
+          <button class="btn btn-secondary" id="refreshCatalog">
+            <svg viewBox="0 0 24 24"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M5.5 15a7 7 0 0 0 11.7 2.5L20 14M4 10l2.8-3.5A7 7 0 0 1 18.5 9"/></svg>
+            Rafraîchir
+          </button>
+        </div>
+      </header>
+
+      <div class="catalog-toolbar card">
+        <div class="search-wrap search-wrap-wide">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+          <input type="search" id="catalogSearch" placeholder="Rechercher un assureur ou une branche…" autocomplete="off">
+        </div>
+        <label class="select-wrap">
+          <span class="sr-only">Branche</span>
+          <select id="catalogLob"><option value="">Toutes les branches</option></select>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </label>
+        <label class="switch switch-plain">
+          <input type="checkbox" id="catalogNegative">
+          <span class="switch-track"><span></span></span>
+          Résultat négatif
+        </label>
+        <span class="toolbar-count" id="catalogCount">—</span>
+      </div>
+
+      <div class="table-card card">
+        <div class="table-scroll">
+          <table class="data-table" id="portfolioTable">
+            <thead>
+              <tr>
+                <th>Assureur</th>
+                <th>Branche</th>
+                <th class="num">Années</th>
+                <th class="num">Prime totale</th>
+                <th class="num">Résultat technique</th>
+                <th class="num">Loss ratio</th>
+                <th class="num">Combined</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="portfolioTableBody"></tbody>
+          </table>
+        </div>
+        <div class="table-foot" id="portfolioTableFoot"></div>
+      </div>
+    </section>
+
+    <!-- ============================= ÉVALUATION ============================= -->
+    <section class="view page-view" id="view-evaluation" hidden>
+      <header class="page-head">
+        <div>
+          <p class="eyebrow"><span></span> Banc d'essai</p>
+          <h1>Dix pertes, une vérité calculée par le moteur</h1>
+          <p class="page-lede">
+            L'agent est confronté à dix portefeuilles négatifs. La vérité terrain —
+            années principales, développement, position de marché — est produite par
+            le moteur, jamais par l'agent.
+          </p>
+        </div>
+        <div class="page-head-actions">
+          <a class="btn btn-secondary" href="/api/eval/report" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+            Rapport brut
+          </a>
+        </div>
+      </header>
+
+      <div class="eval-banner">
+        <div class="eval-banner-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>
+        </div>
+        <div>
+          <strong>Run de référence : client heuristique déterministe</strong>
+          <p>
+            Aucune clé LLM n'était configurée. Ces résultats valident la plomberie de
+            traçabilité et l'orientation des explications, pas la finesse causale d'un modèle.
+            Le même harnais accepte un fournisseur réel avec <code>--client llm</code>.
+          </p>
+        </div>
+        <span class="pill pill-amber" id="evalClient">heuristic</span>
+      </div>
+
+      <div class="eval-cards" id="evalCards"></div>
+
+      <div class="table-card card">
+        <div class="table-head-row">
+          <div>
+            <p class="section-kicker">Résultats détaillés</p>
+            <h3>10 portefeuilles évalués</h3>
+          </div>
+          <span class="muted" id="evalGenerated"></span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table eval-table">
+            <thead>
+              <tr>
+                <th>Portefeuille</th>
+                <th>Branche</th>
+                <th class="num">Résultat</th>
+                <th class="num">LR</th>
+                <th class="num">CR</th>
+                <th>Dév. tardif</th>
+                <th>Marché</th>
+                <th>Année</th>
+                <th>Dimensions</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="evalTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="eval-footnote">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <p>
+          Les trois axes notés vérifient qu'une dimension est correctement citée et orientée.
+          Ils ne notent ni la concision, ni la qualité rédactionnelle, ni la causalité fine.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================= MÉTHODE ============================= -->
+    <section class="view page-view" id="view-methode" hidden>
+      <header class="page-head">
+        <div>
+          <p class="eyebrow"><span></span> Méthode</p>
+          <h1>Le calcul au moteur, l'interprétation à l'agent</h1>
+          <p class="page-lede">
+            Une séparation stricte : les chiffres naissent dans des fonctions testées,
+            l'agent ne fait que choisir les outils et relier les preuves.
+          </p>
+        </div>
+      </header>
+
+      <div class="method-grid">
+        <article class="method-card method-formula">
+          <p class="section-kicker">Définition</p>
+          <h2>Le résultat technique</h2>
+          <div class="formula">
+            <div><span>Résultat</span><strong>= primes − ultimes − frais</strong></div>
+            <div><span>Frais</span><strong>= 25 % × primes</strong></div>
+            <div><span>Combined</span><strong>= loss ratio + 25 %</strong></div>
+          </div>
+          <p class="method-note">
+            Le jeu CAS ne contient pas de frais. Les 25 % sont une hypothèse paramétrable,
+            affichée dans chaque sortie et rappelée dans chaque conclusion.
+          </p>
+        </article>
+
+        <article class="method-card">
+          <p class="section-kicker">Garde-fous</p>
+          <h2>Ce que l'agent ne peut pas faire</h2>
+          <ul class="check-list">
+            <li><span>01</span> Calculer une somme, un ratio ou un écart.</li>
+            <li><span>02</span> Citer un nombre absent des sorties d'outils.</li>
+            <li><span>03</span> Inventer un <code>evidence_id</code>.</li>
+            <li><span>04</span> Conclure avec moins de deux preuves distinctes.</li>
+            <li><span>05</span> Répéter indéfiniment le même appel.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="method-section">
+        <div class="method-section-head">
+          <p class="section-kicker">Boîte à outils</p>
+          <h2>Six outils, six questions</h2>
+        </div>
+        <div class="tool-grid">
+          <article class="tool-card"><span class="tool-index">01</span><h3>get_kpis</h3><p>Constater primes, ultimes, frais, résultat et ratios.</p><code>EV-0001</code></article>
+          <article class="tool-card"><span class="tool-index">02</span><h3>drill_down</h3><p>Localiser la perte par année de survenance ou par délai.</p><code>EV-0002</code></article>
+          <article class="tool-card"><span class="tool-index">03</span><h3>compare_to_market</h3><p>Situer le loss ratio face aux quartiles de la branche.</p><code>EV-0004</code></article>
+          <article class="tool-card"><span class="tool-index">04</span><h3>compare_periods</h3><p>Mesurer une dérive entre deux années de survenance.</p><code>EV-0006</code></article>
+          <article class="tool-card"><span class="tool-index">05</span><h3>development_analysis</h3><p>Distinguer niveau initial élevé et développement tardif.</p><code>EV-0003</code></article>
+          <article class="tool-card"><span class="tool-index">06</span><h3>run_backtest</h3><p>Tester la stabilité du chain-ladder sur un triangle tronqué.</p><code>EV-0007</code></article>
+        </div>
+      </div>
+
+      <div class="method-section">
+        <div class="method-section-head">
+          <p class="section-kicker">Architecture</p>
+          <h2>Un pipeline vérifiable</h2>
+        </div>
+        <div class="pipeline">
+          <div class="pipe-step"><span>01</span><strong>Données</strong><p>CAS CLRD via chainladder, triangle supérieur observé.</p></div>
+          <div class="pipe-arrow"></div>
+          <div class="pipe-step"><span>02</span><strong>Moteur</strong><p>Chain-ladder, KPI, décompositions, benchmark, backtest.</p></div>
+          <div class="pipe-arrow"></div>
+          <div class="pipe-step"><span>03</span><strong>Agent</strong><p>Boucle bornée, 8 itérations, outils JSON, trace.</p></div>
+          <div class="pipe-arrow"></div>
+          <div class="pipe-step"><span>04</span><strong>Vérificateur</strong><p>Chaque nombre de la conclusion est retrouvé dans une preuve.</p></div>
+        </div>
+      </div>
+
+      <div class="method-grid method-grid-bottom">
+        <article class="method-card">
+          <p class="section-kicker">Limites</p>
+          <h2>Ce que le projet ne prétend pas faire</h2>
+          <ul class="plain-list">
+            <li>Le taux de frais de 25 % reste une hypothèse.</li>
+            <li>Pas de bootstrap ni d'intervalle de confiance.</li>
+            <li>Pas de sinistres individuels, d'inflation ou de changement de mix.</li>
+            <li>Les petits triangles peuvent produire des facteurs instables.</li>
+          </ul>
+        </article>
+        <article class="method-card method-links">
+          <p class="section-kicker">Pour aller plus loin</p>
+          <h2>Documentation et résultats</h2>
+          <a href="/api/docs" target="_blank" rel="noopener">
+            <span><strong>Documentation complète</strong><small>12 sections, méthode et limites</small></span>
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+          <a href="/api/eval/report" target="_blank" rel="noopener">
+            <span><strong>Rapport d'évaluation</strong><small>Tableau et synthèse du run réel</small></span>
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+          <a href="/api/eval" target="_blank" rel="noopener">
+            <span><strong>Résultats JSON</strong><small>Données brutes du banc d'essai</small></span>
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand">
+      <span class="brand-mark small">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24 13 7l5 8 4-5 6 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span>Reserving Investigator</span>
+    </div>
+    <p>Projet de recherche appliquée · Données publiques CAS · Python, FastAPI, chain-ladder</p>
+    <span class="footer-license">MIT</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

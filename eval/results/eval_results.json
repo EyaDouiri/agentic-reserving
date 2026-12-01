@@ -1,0 +1,1521 @@
+{
+  "client": "heuristic",
+  "generated_at": "2026-12-01T13:26:26Z",
+  "config": {
+    "max_iterations": 8,
+    "expense_ratio": 0.25
+  },
+  "summary": {
+    "n_portfolios": 10,
+    "fully_correct": 10,
+    "top_year_correct": 10,
+    "top_two_years_correct": 10,
+    "development_correct": 10,
+    "market_correct": 10,
+    "mean_dimensions_correct": 3.0,
+    "verifier_sourced": 10,
+    "mean_source_ratio": 1.0,
+    "mean_iterations": 7.5,
+    "mean_elapsed_seconds": 0.33,
+    "unsourced_numbers": 0
+  },
+  "rows": [
+    {
+      "insurer": "State Farm Mut Grp",
+      "lob": "ppauto",
+      "client": "heuristic",
+      "truth": {
+        "technical_result": -4143809.3633826077,
+        "premium": 117655840.0,
+        "loss_ratio": 0.7852197507865535,
+        "combined_ratio": 1.0352197507865535,
+        "top_years": [
+          1989,
+          1990
+        ],
+        "top_year": 1989,
+        "top_year_contribution": -1146173.757865251,
+        "late_development": false,
+        "late_factor": 0.9824411969955251,
+        "diagnosis": "no_major_development_issue",
+        "market_position": "in_line",
+        "market_median": 0.7715818998558466,
+        "market_q1": 0.6777944781341867,
+        "market_q3": 0.8453554168707803,
+        "n_peers": 117
+      },
+      "checks": {
+        "kpi_cited": true,
+        "top_year_cited": true,
+        "top_two_years_cited": true,
+        "top_years_mentioned": 2,
+        "development_direction_correct": true,
+        "adverse_claim": false,
+        "market_direction_correct": true,
+        "dimensions_correct": 3,
+        "dimensions_total": 3,
+        "verifier_sourced": true,
+        "source_ratio": 1.0,
+        "fully_correct": true
+      },
+      "iterations": 8,
+      "stop_reason": "sufficient",
+      "error": null,
+      "elapsed_seconds": 0.41,
+      "final": {
+        "conclusion": "Le résultat technique est négatif (-4143809.36 k USD) pour des primes acquises de 117655840.00 k USD. La contribution la plus négative vient de l'année 1989 (-1146173.76 k USD). Le diagnostic de développement est no_major_development_issue, et l'hypothèse de frais de 0.2500 reste explicite.",
+        "causes": [
+          {
+            "description": "L'année de survenance 1989 concentre la contribution la plus négative au résultat technique (-1146173.76 k USD), suivie de 1990 (-1049253.87 k USD).",
+            "evidence_ids": [
+              "EV-0002"
+            ],
+            "category": "accident_year"
+          },
+          {
+            "description": "Le développement tardif n'est pas défavorable: facteur tardif pondéré 0.9824; le diagnostic est no_major_development_issue avec un loss ratio initial de 0.8367.",
+            "evidence_ids": [
+              "EV-0003"
+            ],
+            "category": "development"
+          },
+          {
+            "description": "Le loss ratio (0.7852) est inférieur à 1, mais le combined ratio (1.0352) dépasse 1 sous l'hypothèse de frais 0.2500.",
+            "evidence_ids": [
+              "EV-0001"
+            ],
+            "category": "expense"
+          },
+          {
+            "description": "Le loss ratio (0.7852) est en ligne avec la médiane de la branche (0.7716), avec des quartiles 0.6778 et 0.8454 sur 117 pairs.",
+            "evidence_ids": [
+              "EV-0004"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Entre 1988 et 1997, le loss ratio varie de -0.1401 (better).",
+            "evidence_ids": [
+              "EV-0006"
+            ],
+            "category": "trend"
+          },
+          {
+            "description": "Le backtest au cutoff 1995 indique 2 années sous-provisionnées et 6 sur-provisionnées (écart agrégé 0.0667).",
+            "evidence_ids": [
+              "EV-0007"
+            ],
+            "category": "backtest"
+          }
+        ],
+        "chiffres_cles": [
+          {
+            "label": "Résultat technique",
+            "value": -4143809.36,
+            "unit": "k USD",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Loss ratio",
+            "value": 0.7852,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Combined ratio",
+            "value": 1.0352,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Contribution résultat 1989",
+            "value": -1146173.76,
+            "unit": "k USD",
+            "evidence_id": "EV-0002"
+          },
+          {
+            "label": "Facteur de développement tardif",
+            "value": 0.9824,
+            "unit": "ratio",
+            "evidence_id": "EV-0003"
+          },
+          {
+            "label": "Médiane loss ratio de la branche",
+            "value": 0.7716,
+            "unit": "ratio",
+            "evidence_id": "EV-0004"
+          }
+        ],
+        "limites": [
+          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
+          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
+          "La base ne contient ni sinistres individuels ni données de marché externes.",
+          "Backtest au cutoff 1995: 2 années sous-provisionnées et 6 sur-provisionnées (écart agrégé 0.0667)."
+        ],
+        "explication_suffisante": true
+      },
+      "verification": {
+        "sourced": true,
+        "source_ratio": 1.0,
+        "total_numbers": 34,
+        "sourced_numbers": 34,
+        "unsourced_numbers": [],
+        "cited_evidence_ids": [
+          "EV-0001",
+          "EV-0002",
+          "EV-0003",
+          "EV-0004",
+          "EV-0006",
+          "EV-0007"
+        ],
+        "invalid_evidence_ids": [],
+        "invalid_figures": [],
+        "tolerance": "1% relatif, plancher 0.01"
+      },
+      "trace_path": null
+    },
+    {
+      "insurer": "State Farm Mut Grp",
+      "lob": "othliab",
+      "client": "heuristic",
+      "truth": {
+        "technical_result": -830019.7406806829,
+        "premium": 2414413.0,
+        "loss_ratio": 1.093777034285635,
+        "combined_ratio": 1.343777034285635,
+        "top_years": [
+          1997,
+          1993
+        ],
+        "top_year": 1997,
+        "top_year_contribution": -343870.8185771713,
+        "late_development": false,
+        "late_factor": 0.96325738637012,
+        "diagnosis": "no_major_development_issue",
+        "market_position": "worse",
+        "market_median": 0.4928874573074857,
+        "market_q1": 0.34019543470380975,
+        "market_q3": 0.7083793898326708,
+        "n_peers": 195
+      },
+      "checks": {
+        "kpi_cited": true,
+        "top_year_cited": true,
+        "top_two_years_cited": true,
+        "top_years_mentioned": 2,
+        "development_direction_correct": true,
+        "adverse_claim": false,
+        "market_direction_correct": true,
+        "dimensions_correct": 3,
+        "dimensions_total": 3,
+        "verifier_sourced": true,
+        "source_ratio": 1.0,
+        "fully_correct": true
+      },
+      "iterations": 7,
+      "stop_reason": "sufficient",
+      "error": null,
+      "elapsed_seconds": 0.33,
+      "final": {
+        "conclusion": "Le résultat technique est négatif (-830019.74 k USD) pour des primes acquises de 2414413.00 k USD. La contribution la plus négative vient de l'année 1997 (-343870.82 k USD). Le diagnostic de développement est no_major_development_issue, et l'hypothèse de frais de 0.2500 reste explicite.",
+        "causes": [
+          {
+            "description": "L'année de survenance 1997 concentre la contribution la plus négative au résultat technique (-343870.82 k USD), suivie de 1993 (-102205.56 k USD).",
+            "evidence_ids": [
+              "EV-0002"
+            ],
+            "category": "accident_year"
+          },
+          {
+            "description": "Le développement tardif n'est pas défavorable: facteur tardif pondéré 0.9633; le diagnostic est no_major_development_issue avec un loss ratio initial de 0.9724.",
+            "evidence_ids": [
+              "EV-0003"
+            ],
+            "category": "development"
+          },
+          {
+            "description": "Le loss ratio (1.0938) est moins bon que la médiane de la branche (0.4929), avec des quartiles 0.3402 et 0.7084 sur 195 pairs.",
+            "evidence_ids": [
+              "EV-0004"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Entre 1988 et 1997, le loss ratio varie de 0.6870 (worse).",
+            "evidence_ids": [
+              "EV-0005"
+            ],
+            "category": "trend"
+          },
+          {
+            "description": "Le backtest au cutoff 1995 indique 3 années sous-provisionnées et 5 sur-provisionnées (écart agrégé 0.1605).",
+            "evidence_ids": [
+              "EV-0006"
+            ],
+            "category": "backtest"
+          }
+        ],
+        "chiffres_cles": [
+          {
+            "label": "Résultat technique",
+            "value": -830019.74,
+            "unit": "k USD",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Loss ratio",
+            "value": 1.0938,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Combined ratio",
+            "value": 1.3438,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Contribution résultat 1997",
+            "value": -343870.82,
+            "unit": "k USD",
+            "evidence_id": "EV-0002"
+          },
+          {
+            "label": "Facteur de développement tardif",
+            "value": 0.9633,
+            "unit": "ratio",
+            "evidence_id": "EV-0003"
+          },
+          {
+            "label": "Médiane loss ratio de la branche",
+            "value": 0.4929,
+            "unit": "ratio",
+            "evidence_id": "EV-0004"
+          }
+        ],
+        "limites": [
+          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
+          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
+          "La base ne contient ni sinistres individuels ni données de marché externes.",
+          "Backtest au cutoff 1995: 3 années sous-provisionnées et 5 sur-provisionnées (écart agrégé 0.1605)."
+        ],
+        "explication_suffisante": true
+      },
+      "verification": {
+        "sourced": true,
+        "source_ratio": 1.0,
+        "total_numbers": 29,
+        "sourced_numbers": 29,
+        "unsourced_numbers": [],
+        "cited_evidence_ids": [
+          "EV-0001",
+          "EV-0002",
+          "EV-0003",
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ],
+        "invalid_evidence_ids": [],
+        "invalid_figures": [],
+        "tolerance": "1% relatif, plancher 0.01"
+      },
+      "trace_path": null
+    },
+    {
+      "insurer": "Physicians Recip Insurers",
+      "lob": "medmal",
+      "client": "heuristic",
+      "truth": {
+        "technical_result": -520518.3768224616,
+        "premium": 928718.0,
+        "loss_ratio": 1.3104697839629054,
+        "combined_ratio": 1.5604697839629054,
+        "top_years": [
+          1997,
+          1995
+        ],
+        "top_year": 1997,
+        "top_year_contribution": -206562.6477391668,
+        "late_development": false,
+        "late_factor": 0.9224119298051153,
+        "diagnosis": "initial_level",
+        "market_position": "worse",
+        "market_median": 0.6195082129141171,
+        "market_q1": 0.5041583204230374,
+        "market_q3": 0.7533333333333333,
+        "n_peers": 21
+      },
+      "checks": {
+        "kpi_cited": true,
+        "top_year_cited": true,
+        "top_two_years_cited": true,
+        "top_years_mentioned": 2,
+        "development_direction_correct": true,
+        "adverse_claim": false,
+        "market_direction_correct": true,
+        "dimensions_correct": 3,
+        "dimensions_total": 3,
+        "verifier_sourced": true,
+        "source_ratio": 1.0,
+        "fully_correct": true
+      },
+      "iterations": 7,
+      "stop_reason": "sufficient",
+      "error": null,
+      "elapsed_seconds": 0.36,
+      "final": {
+        "conclusion": "Le résultat technique est négatif (-520518.38 k USD) pour des primes acquises de 928718.00 k USD. La contribution la plus négative vient de l'année 1997 (-206562.65 k USD). Le diagnostic de développement est initial_level, et l'hypothèse de frais de 0.2500 reste explicite.",
+        "causes": [
+          {
+            "description": "L'année de survenance 1997 concentre la contribution la plus négative au résultat technique (-206562.65 k USD), suivie de 1995 (-85506.09 k USD).",
+            "evidence_ids": [
+              "EV-0002"
+            ],
+            "category": "accident_year"
+          },
+          {
+            "description": "Le développement tardif n'est pas défavorable: facteur tardif pondéré 0.9224; le diagnostic est initial_level avec un loss ratio initial de 1.4686.",
+            "evidence_ids": [
+              "EV-0003"
+            ],
+            "category": "development"
+          },
+          {
+            "description": "Le loss ratio (1.3105) est moins bon que la médiane de la branche (0.6195), avec des quartiles 0.5042 et 0.7533 sur 21 pairs.",
+            "evidence_ids": [
+              "EV-0004"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Entre 1988 et 1997, le loss ratio varie de 1.8124 (worse).",
+            "evidence_ids": [
+              "EV-0005"
+            ],
+            "category": "trend"
+          },
+          {
+            "description": "Le backtest au cutoff 1995 indique 2 années sous-provisionnées et 6 sur-provisionnées (écart agrégé 0.7971).",
+            "evidence_ids": [
+              "EV-0006"
+            ],
+            "category": "backtest"
+          }
+        ],
+        "chiffres_cles": [
+          {
+            "label": "Résultat technique",
+            "value": -520518.38,
+            "unit": "k USD",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Loss ratio",
+            "value": 1.3105,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Combined ratio",
+            "value": 1.5605,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Contribution résultat 1997",
+            "value": -206562.65,
+            "unit": "k USD",
+            "evidence_id": "EV-0002"
+          },
+          {
+            "label": "Facteur de développement tardif",
+            "value": 0.9224,
+            "unit": "ratio",
+            "evidence_id": "EV-0003"
+          },
+          {
+            "label": "Médiane loss ratio de la branche",
+            "value": 0.6195,
+            "unit": "ratio",
+            "evidence_id": "EV-0004"
+          }
+        ],
+        "limites": [
+          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
+          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
+          "La base ne contient ni sinistres individuels ni données de marché externes.",
+          "Backtest au cutoff 1995: 2 années sous-provisionnées et 6 sur-provisionnées (écart agrégé 0.7971)."
+        ],
+        "explication_suffisante": true
+      },
+      "verification": {
+        "sourced": true,
+        "source_ratio": 1.0,
+        "total_numbers": 29,
+        "sourced_numbers": 29,
+        "unsourced_numbers": [],
+        "cited_evidence_ids": [
+          "EV-0001",
+          "EV-0002",
+          "EV-0003",
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ],
+        "invalid_evidence_ids": [],
+        "invalid_figures": [],
+        "tolerance": "1% relatif, plancher 0.01"
+      },
+      "trace_path": null
+    },
+    {
+      "insurer": "Scpie Indemnity Co",
+      "lob": "medmal",
+      "client": "heuristic",
+      "truth": {
+        "technical_result": -158874.38991905993,
+        "premium": 1049205.0,
+        "loss_ratio": 0.9014235920711967,
+        "combined_ratio": 1.1514235920711966,
+        "top_years": [
+          1996,
+          1997
+        ],
+        "top_year": 1996,
+        "top_year_contribution": -53657.31812857912,
+        "late_development": false,
+        "late_factor": 0.8535609962254145,
+        "diagnosis": "initial_level",
+        "market_position": "worse",
+        "market_median": 0.6195082129141171,
+        "market_q1": 0.5041583204230374,
+        "market_q3": 0.7533333333333333,
+        "n_peers": 21
+      },
+      "checks": {
+        "kpi_cited": true,
+        "top_year_cited": true,
+        "top_two_years_cited": true,
+        "top_years_mentioned": 2,
+        "development_direction_correct": true,
+        "adverse_claim": false,
+        "market_direction_correct": true,
+        "dimensions_correct": 3,
+        "dimensions_total": 3,
+        "verifier_sourced": true,
+        "source_ratio": 1.0,
+        "fully_correct": true
+      },
+      "iterations": 8,
+      "stop_reason": "sufficient",
+      "error": null,
+      "elapsed_seconds": 0.35,
+      "final": {
+        "conclusion": "Le résultat technique est négatif (-158874.39 k USD) pour des primes acquises de 1049205.00 k USD. La contribution la plus négative vient de l'année 1996 (-53657.32 k USD). Le diagnostic de développement est initial_level, et l'hypothèse de frais de 0.2500 reste explicite.",
+        "causes": [
+          {
+            "description": "L'année de survenance 1996 concentre la contribution la plus négative au résultat technique (-53657.32 k USD), suivie de 1997 (-38315.32 k USD).",
+            "evidence_ids": [
+              "EV-0002"
+            ],
+            "category": "accident_year"
+          },
+          {
+            "description": "Le développement tardif n'est pas défavorable: facteur tardif pondéré 0.8536; le diagnostic est initial_level avec un loss ratio initial de 1.2358.",
+            "evidence_ids": [
+              "EV-0003"
+            ],
+            "category": "development"
+          },
+          {
+            "description": "Le loss ratio (0.9014) est inférieur à 1, mais le combined ratio (1.1514) dépasse 1 sous l'hypothèse de frais 0.2500.",
+            "evidence_ids": [
+              "EV-0001"
+            ],
+            "category": "expense"
+          },
+          {
+            "description": "Le loss ratio (0.9014) est moins bon que la médiane de la branche (0.6195), avec des quartiles 0.5042 et 0.7533 sur 21 pairs.",
+            "evidence_ids": [
+              "EV-0004"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Entre 1988 et 1997, le loss ratio varie de 0.5302 (worse).",
+            "evidence_ids": [
+              "EV-0006"
+            ],
+            "category": "trend"
+          },
+          {
+            "description": "Le backtest au cutoff 1995 indique 1 années sous-provisionnées et 7 sur-provisionnées (écart agrégé 0.1906).",
+            "evidence_ids": [
+              "EV-0007"
+            ],
+            "category": "backtest"
+          }
+        ],
+        "chiffres_cles": [
+          {
+            "label": "Résultat technique",
+            "value": -158874.39,
+            "unit": "k USD",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Loss ratio",
+            "value": 0.9014,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Combined ratio",
+            "value": 1.1514,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Contribution résultat 1996",
+            "value": -53657.32,
+            "unit": "k USD",
+            "evidence_id": "EV-0002"
+          },
+          {
+            "label": "Facteur de développement tardif",
+            "value": 0.8536,
+            "unit": "ratio",
+            "evidence_id": "EV-0003"
+          },
+          {
+            "label": "Médiane loss ratio de la branche",
+            "value": 0.6195,
+            "unit": "ratio",
+            "evidence_id": "EV-0004"
+          }
+        ],
+        "limites": [
+          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
+          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
+          "La base ne contient ni sinistres individuels ni données de marché externes.",
+          "Backtest au cutoff 1995: 1 années sous-provisionnées et 7 sur-provisionnées (écart agrégé 0.1906)."
+        ],
+        "explication_suffisante": true
+      },
+      "verification": {
+        "sourced": true,
+        "source_ratio": 1.0,
+        "total_numbers": 34,
+        "sourced_numbers": 34,
+        "unsourced_numbers": [],
+        "cited_evidence_ids": [
+          "EV-0001",
+          "EV-0002",
+          "EV-0003",
+          "EV-0004",
+          "EV-0006",
+          "EV-0007"
+        ],
+        "invalid_evidence_ids": [],
+        "invalid_figures": [],
+        "tolerance": "1% relatif, plancher 0.01"
+      },
+      "trace_path": null
+    },
+    {
+      "insurer": "Allstate Ins Co Grp",
+      "lob": "wkcomp",
+      "client": "heuristic",
+      "truth": {
+        "technical_result": -80148.38144351332,
+        "premium": 2238741.0,
+        "loss_ratio": 0.7858006493129457,
+        "combined_ratio": 1.0358006493129457,
+        "top_years": [
+          1990,
+          1988
+        ],
+        "top_year": 1990,
+        "top_year_contribution": -58720.55263153219,
+        "late_development": false,
+        "late_factor": 1.0030957415116812,
+        "diagnosis": "no_major_development_issue",
+        "market_position": "worse",
+        "market_median": 0.5987688189457352,
+        "market_q1": 0.4953778328315141,
+        "market_q3": 0.7005492340693499,
+        "n_peers": 103
+      },
+      "checks": {
+        "kpi_cited": true,
+        "top_year_cited": true,
+        "top_two_years_cited": true,
+        "top_years_mentioned": 2,
+        "development_direction_correct": true,
+        "adverse_claim": false,
+        "market_direction_correct": true,
+        "dimensions_correct": 3,
+        "dimensions_total": 3,
+        "verifier_sourced": true,
+        "source_ratio": 1.0,
+        "fully_correct": true
+      },
+      "iterations": 8,
+      "stop_reason": "sufficient",
+      "error": null,
+      "elapsed_seconds": 0.39,
+      "final": {
+        "conclusion": "Le résultat technique est négatif (-80148.38 k USD) pour des primes acquises de 2238741.00 k USD. La contribution la plus négative vient de l'année 1990 (-58720.55 k USD). Le diagnostic de développement est no_major_development_issue, et l'hypothèse de frais de 0.2500 reste explicite.",
+        "causes": [
+          {
+            "description": "L'année de survenance 1990 concentre la contribution la plus négative au résultat technique (-58720.55 k USD), suivie de 1988 (-29265.50 k USD).",
+            "evidence_ids": [
+              "EV-0002"
+            ],
+            "category": "accident_year"
+          },
+          {
+            "description": "Le développement tardif n'est pas défavorable: facteur tardif pondéré 1.0031; le diagnostic est no_major_development_issue avec un loss ratio initial de 0.8291.",
+            "evidence_ids": [
+              "EV-0003"
+            ],
+            "category": "development"
+          },
+          {
+            "description": "Le loss ratio (0.7858) est inférieur à 1, mais le combined ratio (1.0358) dépasse 1 sous l'hypothèse de frais 0.2500.",
+            "evidence_ids": [
+              "EV-0001"
+            ],
+            "category": "expense"
+          },
+          {
+            "description": "Le loss ratio (0.7858) est moins bon que la médiane de la branche (0.5988), avec des quartiles 0.4954 et 0.7005 sur 103 pairs.",
+            "evidence_ids": [
+              "EV-0004"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Entre 1988 et 1997, le loss ratio varie de -0.4176 (better).",
+            "evidence_ids": [
+              "EV-0006"
+            ],
+            "category": "trend"
+          },
+          {
+            "description": "Le backtest au cutoff 1995 indique 7 années sous-provisionnées et 1 sur-provisionnées (écart agrégé -0.0361).",
+            "evidence_ids": [
+              "EV-0007"
+            ],
+            "category": "backtest"
+          }
+        ],
+        "chiffres_cles": [
+          {
+            "label": "Résultat technique",
+            "value": -80148.38,
+            "unit": "k USD",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Loss ratio",
+            "value": 0.7858,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Combined ratio",
+            "value": 1.0358,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Contribution résultat 1990",
+            "value": -58720.55,
+            "unit": "k USD",
+            "evidence_id": "EV-0002"
+          },
+          {
+            "label": "Facteur de développement tardif",
+            "value": 1.0031,
+            "unit": "ratio",
+            "evidence_id": "EV-0003"
+          },
+          {
+            "label": "Médiane loss ratio de la branche",
+            "value": 0.5988,
+            "unit": "ratio",
+            "evidence_id": "EV-0004"
+          }
+        ],
+        "limites": [
+          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
+          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
+          "La base ne contient ni sinistres individuels ni données de marché externes.",
+          "Backtest au cutoff 1995: 7 années sous-provisionnées et 1 sur-provisionnées (écart agrégé -0.0361)."
+        ],
+        "explication_suffisante": true
+      },
+      "verification": {
+        "sourced": true,
+        "source_ratio": 1.0,
+        "total_numbers": 34,
+        "sourced_numbers": 34,
+        "unsourced_numbers": [],
+        "cited_evidence_ids": [
+          "EV-0001",
+          "EV-0002",
+          "EV-0003",
+          "EV-0004",
+          "EV-0006",
+          "EV-0007"
+        ],
+        "invalid_evidence_ids": [],
+        "invalid_figures": [],
+        "tolerance": "1% relatif, plancher 0.01"
+      },
+      "trace_path": null
+    },
+    {
+      "insurer": "New Jersey Manufacturers Grp",
+      "lob": "ppauto",
+      "client": "heuristic",
+      "truth": {
+        "technical_result": -103737.65932955104,
+        "premium": 1825656.0,
+        "loss_ratio": 0.8068221282265394,
+        "combined_ratio": 1.0568221282265393,
+        "top_years": [
+          1989,
+          1990
+        ],
+        "top_year": 1989,
+        "top_year_contribution": -25180.164554495874,
+        "late_development": false,
+        "late_factor": 0.9511981961407752,
+        "diagnosis": "no_major_development_issue",
+        "market_position": "in_line",
+        "market_median": 0.7715818998558466,
+        "market_q1": 0.6777944781341867,
+        "market_q3": 0.8453554168707803,
+        "n_peers": 117
+      },
+      "checks": {
+        "kpi_cited": true,
+        "top_year_cited": true,
+        "top_two_years_cited": true,
+        "top_years_mentioned": 2,
+        "development_direction_correct": true,
+        "adverse_claim": false,
+        "market_direction_correct": true,
+        "dimensions_correct": 3,
+        "dimensions_total": 3,
+        "verifier_sourced": true,
+        "source_ratio": 1.0,
+        "fully_correct": true
+      },
+      "iterations": 8,
+      "stop_reason": "sufficient",
+      "error": null,
+      "elapsed_seconds": 0.29,
+      "final": {
+        "conclusion": "Le résultat technique est négatif (-103737.66 k USD) pour des primes acquises de 1825656.00 k USD. La contribution la plus négative vient de l'année 1989 (-25180.16 k USD). Le diagnostic de développement est no_major_development_issue, et l'hypothèse de frais de 0.2500 reste explicite.",
+        "causes": [
+          {
+            "description": "L'année de survenance 1989 concentre la contribution la plus négative au résultat technique (-25180.16 k USD), suivie de 1990 (-21809.46 k USD).",
+            "evidence_ids": [
+              "EV-0002"
+            ],
+            "category": "accident_year"
+          },
+          {
+            "description": "Le développement tardif n'est pas défavorable: facteur tardif pondéré 0.9512; le diagnostic est no_major_development_issue avec un loss ratio initial de 0.9552.",
+            "evidence_ids": [
+              "EV-0003"
+            ],
+            "category": "development"
+          },
+          {
+            "description": "Le loss ratio (0.8068) est inférieur à 1, mais le combined ratio (1.0568) dépasse 1 sous l'hypothèse de frais 0.2500.",
+            "evidence_ids": [
+              "EV-0001"
+            ],
+            "category": "expense"
+          },
+          {
+            "description": "Le loss ratio (0.8068) est en ligne avec la médiane de la branche (0.7716), avec des quartiles 0.6778 et 0.8454 sur 117 pairs.",
+            "evidence_ids": [
+              "EV-0004"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Entre 1988 et 1997, le loss ratio varie de -0.1303 (better).",
+            "evidence_ids": [
+              "EV-0006"
+            ],
+            "category": "trend"
+          },
+          {
+            "description": "Le backtest au cutoff 1995 indique 3 années sous-provisionnées et 5 sur-provisionnées (écart agrégé 0.1060).",
+            "evidence_ids": [
+              "EV-0007"
+            ],
+            "category": "backtest"
+          }
+        ],
+        "chiffres_cles": [
+          {
+            "label": "Résultat technique",
+            "value": -103737.66,
+            "unit": "k USD",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Loss ratio",
+            "value": 0.8068,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Combined ratio",
+            "value": 1.0568,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Contribution résultat 1989",
+            "value": -25180.16,
+            "unit": "k USD",
+            "evidence_id": "EV-0002"
+          },
+          {
+            "label": "Facteur de développement tardif",
+            "value": 0.9512,
+            "unit": "ratio",
+            "evidence_id": "EV-0003"
+          },
+          {
+            "label": "Médiane loss ratio de la branche",
+            "value": 0.7716,
+            "unit": "ratio",
+            "evidence_id": "EV-0004"
+          }
+        ],
+        "limites": [
+          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
+          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
+          "La base ne contient ni sinistres individuels ni données de marché externes.",
+          "Backtest au cutoff 1995: 3 années sous-provisionnées et 5 sur-provisionnées (écart agrégé 0.1060)."
+        ],
+        "explication_suffisante": true
+      },
+      "verification": {
+        "sourced": true,
+        "source_ratio": 1.0,
+        "total_numbers": 34,
+        "sourced_numbers": 34,
+        "unsourced_numbers": [],
+        "cited_evidence_ids": [
+          "EV-0001",
+          "EV-0002",
+          "EV-0003",
+          "EV-0004",
+          "EV-0006",
+          "EV-0007"
+        ],
+        "invalid_evidence_ids": [],
+        "invalid_figures": [],
+        "tolerance": "1% relatif, plancher 0.01"
+      },
+      "trace_path": null
+    },
+    {
+      "insurer": "Federal Ins Co Grp",
+      "lob": "ppauto",
+      "client": "heuristic",
+      "truth": {
+        "technical_result": -198344.55898960168,
+        "premium": 1270861.0,
+        "loss_ratio": 0.9060710093311556,
+        "combined_ratio": 1.1560710093311555,
+        "top_years": [
+          1997,
+          1996
+        ],
+        "top_year": 1997,
+        "top_year_contribution": -91362.58504554201,
+        "late_development": false,
+        "late_factor": 0.9876259299752007,
+        "diagnosis": "no_major_development_issue",
+        "market_position": "worse",
+        "market_median": 0.7715818998558466,
+        "market_q1": 0.6777944781341867,
+        "market_q3": 0.8396816847360439,
+        "n_peers": 117
+      },
+      "checks": {
+        "kpi_cited": true,
+        "top_year_cited": true,
+        "top_two_years_cited": true,
+        "top_years_mentioned": 2,
+        "development_direction_correct": true,
+        "adverse_claim": false,
+        "market_direction_correct": true,
+        "dimensions_correct": 3,
+        "dimensions_total": 3,
+        "verifier_sourced": true,
+        "source_ratio": 1.0,
+        "fully_correct": true
+      },
+      "iterations": 8,
+      "stop_reason": "sufficient",
+      "error": null,
+      "elapsed_seconds": 0.33,
+      "final": {
+        "conclusion": "Le résultat technique est négatif (-198344.56 k USD) pour des primes acquises de 1270861.00 k USD. La contribution la plus négative vient de l'année 1997 (-91362.59 k USD). Le diagnostic de développement est no_major_development_issue, et l'hypothèse de frais de 0.2500 reste explicite.",
+        "causes": [
+          {
+            "description": "L'année de survenance 1997 concentre la contribution la plus négative au résultat technique (-91362.59 k USD), suivie de 1996 (-63943.10 k USD).",
+            "evidence_ids": [
+              "EV-0002"
+            ],
+            "category": "accident_year"
+          },
+          {
+            "description": "Le développement tardif n'est pas défavorable: facteur tardif pondéré 0.9876; le diagnostic est no_major_development_issue avec un loss ratio initial de 0.7628.",
+            "evidence_ids": [
+              "EV-0003"
+            ],
+            "category": "development"
+          },
+          {
+            "description": "Le loss ratio (0.9061) est inférieur à 1, mais le combined ratio (1.1561) dépasse 1 sous l'hypothèse de frais 0.2500.",
+            "evidence_ids": [
+              "EV-0001"
+            ],
+            "category": "expense"
+          },
+          {
+            "description": "Le loss ratio (0.9061) est moins bon que la médiane de la branche (0.7716), avec des quartiles 0.6778 et 0.8397 sur 117 pairs.",
+            "evidence_ids": [
+              "EV-0004"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Entre 1988 et 1997, le loss ratio varie de 0.5399 (worse).",
+            "evidence_ids": [
+              "EV-0006"
+            ],
+            "category": "trend"
+          },
+          {
+            "description": "Le backtest au cutoff 1995 indique 5 années sous-provisionnées et 3 sur-provisionnées (écart agrégé 0.0752).",
+            "evidence_ids": [
+              "EV-0007"
+            ],
+            "category": "backtest"
+          }
+        ],
+        "chiffres_cles": [
+          {
+            "label": "Résultat technique",
+            "value": -198344.56,
+            "unit": "k USD",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Loss ratio",
+            "value": 0.9061,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Combined ratio",
+            "value": 1.1561,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Contribution résultat 1997",
+            "value": -91362.59,
+            "unit": "k USD",
+            "evidence_id": "EV-0002"
+          },
+          {
+            "label": "Facteur de développement tardif",
+            "value": 0.9876,
+            "unit": "ratio",
+            "evidence_id": "EV-0003"
+          },
+          {
+            "label": "Médiane loss ratio de la branche",
+            "value": 0.7716,
+            "unit": "ratio",
+            "evidence_id": "EV-0004"
+          }
+        ],
+        "limites": [
+          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
+          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
+          "La base ne contient ni sinistres individuels ni données de marché externes.",
+          "Backtest au cutoff 1995: 5 années sous-provisionnées et 3 sur-provisionnées (écart agrégé 0.0752)."
+        ],
+        "explication_suffisante": true
+      },
+      "verification": {
+        "sourced": true,
+        "source_ratio": 1.0,
+        "total_numbers": 34,
+        "sourced_numbers": 34,
+        "unsourced_numbers": [],
+        "cited_evidence_ids": [
+          "EV-0001",
+          "EV-0002",
+          "EV-0003",
+          "EV-0004",
+          "EV-0006",
+          "EV-0007"
+        ],
+        "invalid_evidence_ids": [],
+        "invalid_figures": [],
+        "tolerance": "1% relatif, plancher 0.01"
+      },
+      "trace_path": null
+    },
+    {
+      "insurer": "Camico Mut Ins Co",
+      "lob": "othliab",
+      "client": "heuristic",
+      "truth": {
+        "technical_result": -5966.829784063657,
+        "premium": 2264.0,
+        "loss_ratio": 3.385525522996315,
+        "combined_ratio": 3.635525522996315,
+        "top_years": [
+          1996,
+          1992
+        ],
+        "top_year": 1996,
+        "top_year_contribution": -2139.5566733634173,
+        "late_development": true,
+        "late_factor": 1.1816812292859296,
+        "diagnosis": "both_initial_and_late",
+        "market_position": "worse",
+        "market_median": 0.4928874573074857,
+        "market_q1": 0.34019543470380975,
+        "market_q3": 0.7083793898326708,
+        "n_peers": 195
+      },
+      "checks": {
+        "kpi_cited": true,
+        "top_year_cited": true,
+        "top_two_years_cited": true,
+        "top_years_mentioned": 2,
+        "development_direction_correct": true,
+        "adverse_claim": true,
+        "market_direction_correct": true,
+        "dimensions_correct": 3,
+        "dimensions_total": 3,
+        "verifier_sourced": true,
+        "source_ratio": 1.0,
+        "fully_correct": true
+      },
+      "iterations": 7,
+      "stop_reason": "sufficient",
+      "error": null,
+      "elapsed_seconds": 0.34,
+      "final": {
+        "conclusion": "Le résultat technique est négatif (-5966.83 k USD) pour des primes acquises de 2264.00 k USD. La contribution la plus négative vient de l'année 1996 (-2139.56 k USD). Le diagnostic de développement est both_initial_and_late, et l'hypothèse de frais de 0.2500 reste explicite.",
+        "causes": [
+          {
+            "description": "L'année de survenance 1996 concentre la contribution la plus négative au résultat technique (-2139.56 k USD), suivie de 1992 (-1086.43 k USD).",
+            "evidence_ids": [
+              "EV-0002"
+            ],
+            "category": "accident_year"
+          },
+          {
+            "description": "Le développement tardif est défavorable: facteur tardif pondéré 1.1817 et 4 années de survenance adverses.",
+            "evidence_ids": [
+              "EV-0003"
+            ],
+            "category": "development"
+          },
+          {
+            "description": "Le loss ratio (3.3855) est moins bon que la médiane de la branche (0.4929), avec des quartiles 0.3402 et 0.7084 sur 195 pairs.",
+            "evidence_ids": [
+              "EV-0004"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Entre 1988 et 1997, le loss ratio varie de -7.0440 (better).",
+            "evidence_ids": [
+              "EV-0005"
+            ],
+            "category": "trend"
+          }
+        ],
+        "chiffres_cles": [
+          {
+            "label": "Résultat technique",
+            "value": -5966.83,
+            "unit": "k USD",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Loss ratio",
+            "value": 3.3855,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Combined ratio",
+            "value": 3.6355,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Contribution résultat 1996",
+            "value": -2139.56,
+            "unit": "k USD",
+            "evidence_id": "EV-0002"
+          },
+          {
+            "label": "Facteur de développement tardif",
+            "value": 1.1817,
+            "unit": "ratio",
+            "evidence_id": "EV-0003"
+          },
+          {
+            "label": "Médiane loss ratio de la branche",
+            "value": 0.4929,
+            "unit": "ratio",
+            "evidence_id": "EV-0004"
+          }
+        ],
+        "limites": [
+          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
+          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
+          "La base ne contient ni sinistres individuels ni données de marché externes.",
+          "Backtest au cutoff 1995: 0 années sous-provisionnées et 8 sur-provisionnées (écart agrégé 3.4921)."
+        ],
+        "explication_suffisante": true
+      },
+      "verification": {
+        "sourced": true,
+        "source_ratio": 1.0,
+        "total_numbers": 25,
+        "sourced_numbers": 25,
+        "unsourced_numbers": [],
+        "cited_evidence_ids": [
+          "EV-0001",
+          "EV-0002",
+          "EV-0003",
+          "EV-0004",
+          "EV-0005"
+        ],
+        "invalid_evidence_ids": [],
+        "invalid_figures": [],
+        "tolerance": "1% relatif, plancher 0.01"
+      },
+      "trace_path": null
+    },
+    {
+      "insurer": "Otsego Mut Fire Ins Co",
+      "lob": "othliab",
+      "client": "heuristic",
+      "truth": {
+        "technical_result": -898.0380220418833,
+        "premium": 585.0,
+        "loss_ratio": 2.2851077299861253,
+        "combined_ratio": 2.5351077299861253,
+        "top_years": [
+          1996,
+          1991
+        ],
+        "top_year": 1996,
+        "top_year_contribution": -591.6568033898695,
+        "late_development": true,
+        "late_factor": 1.482546201232033,
+        "diagnosis": "late_development",
+        "market_position": "worse",
+        "market_median": 0.4928874573074857,
+        "market_q1": 0.34019543470380975,
+        "market_q3": 0.7083793898326708,
+        "n_peers": 195
+      },
+      "checks": {
+        "kpi_cited": true,
+        "top_year_cited": true,
+        "top_two_years_cited": true,
+        "top_years_mentioned": 2,
+        "development_direction_correct": true,
+        "adverse_claim": true,
+        "market_direction_correct": true,
+        "dimensions_correct": 3,
+        "dimensions_total": 3,
+        "verifier_sourced": true,
+        "source_ratio": 1.0,
+        "fully_correct": true
+      },
+      "iterations": 7,
+      "stop_reason": "sufficient",
+      "error": null,
+      "elapsed_seconds": 0.23,
+      "final": {
+        "conclusion": "Le résultat technique est négatif (-898.04 k USD) pour des primes acquises de 585.00 k USD. La contribution la plus négative vient de l'année 1996 (-591.66 k USD). Le diagnostic de développement est late_development, et l'hypothèse de frais de 0.2500 reste explicite.",
+        "causes": [
+          {
+            "description": "L'année de survenance 1996 concentre la contribution la plus négative au résultat technique (-591.66 k USD), suivie de 1991 (-92.91 k USD).",
+            "evidence_ids": [
+              "EV-0002"
+            ],
+            "category": "accident_year"
+          },
+          {
+            "description": "Le développement tardif est défavorable: facteur tardif pondéré 1.4825 et 6 années de survenance adverses.",
+            "evidence_ids": [
+              "EV-0003"
+            ],
+            "category": "development"
+          },
+          {
+            "description": "Le loss ratio (2.2851) est moins bon que la médiane de la branche (0.4929), avec des quartiles 0.3402 et 0.7084 sur 195 pairs.",
+            "evidence_ids": [
+              "EV-0004"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Entre 1988 et 1997, le loss ratio varie de 0.6027 (worse).",
+            "evidence_ids": [
+              "EV-0005"
+            ],
+            "category": "trend"
+          },
+          {
+            "description": "Le backtest au cutoff 1995 indique 2 années sous-provisionnées et 4 sur-provisionnées (écart agrégé 0.3875).",
+            "evidence_ids": [
+              "EV-0006"
+            ],
+            "category": "backtest"
+          }
+        ],
+        "chiffres_cles": [
+          {
+            "label": "Résultat technique",
+            "value": -898.038,
+            "unit": "k USD",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Loss ratio",
+            "value": 2.2851,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Combined ratio",
+            "value": 2.5351,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Contribution résultat 1996",
+            "value": -591.6568,
+            "unit": "k USD",
+            "evidence_id": "EV-0002"
+          },
+          {
+            "label": "Facteur de développement tardif",
+            "value": 1.4825,
+            "unit": "ratio",
+            "evidence_id": "EV-0003"
+          },
+          {
+            "label": "Médiane loss ratio de la branche",
+            "value": 0.4929,
+            "unit": "ratio",
+            "evidence_id": "EV-0004"
+          }
+        ],
+        "limites": [
+          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
+          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
+          "La base ne contient ni sinistres individuels ni données de marché externes.",
+          "Backtest au cutoff 1995: 2 années sous-provisionnées et 4 sur-provisionnées (écart agrégé 0.3875)."
+        ],
+        "explication_suffisante": true
+      },
+      "verification": {
+        "sourced": true,
+        "source_ratio": 1.0,
+        "total_numbers": 29,
+        "sourced_numbers": 29,
+        "unsourced_numbers": [],
+        "cited_evidence_ids": [
+          "EV-0001",
+          "EV-0002",
+          "EV-0003",
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ],
+        "invalid_evidence_ids": [],
+        "invalid_figures": [],
+        "tolerance": "1% relatif, plancher 0.01"
+      },
+      "trace_path": null
+    },
+    {
+      "insurer": "Mid-Continent Ins Co",
+      "lob": "othliab",
+      "client": "heuristic",
+      "truth": {
+        "technical_result": -179.2764694894147,
+        "premium": 367.0,
+        "loss_ratio": 1.2384917424779691,
+        "combined_ratio": 1.4884917424779691,
+        "top_years": [
+          1997,
+          1992
+        ],
+        "top_year": 1997,
+        "top_year_contribution": -269.4426098558975,
+        "late_development": true,
+        "late_factor": 1.382608695652174,
+        "diagnosis": "late_development",
+        "market_position": "worse",
+        "market_median": 0.4928874573074857,
+        "market_q1": 0.34019543470380975,
+        "market_q3": 0.7083793898326708,
+        "n_peers": 195
+      },
+      "checks": {
+        "kpi_cited": true,
+        "top_year_cited": true,
+        "top_two_years_cited": true,
+        "top_years_mentioned": 2,
+        "development_direction_correct": true,
+        "adverse_claim": true,
+        "market_direction_correct": true,
+        "dimensions_correct": 3,
+        "dimensions_total": 3,
+        "verifier_sourced": true,
+        "source_ratio": 1.0,
+        "fully_correct": true
+      },
+      "iterations": 7,
+      "stop_reason": "sufficient",
+      "error": null,
+      "elapsed_seconds": 0.26,
+      "final": {
+        "conclusion": "Le résultat technique est négatif (-179.28 k USD) pour des primes acquises de 367.00 k USD. La contribution la plus négative vient de l'année 1997 (-269.44 k USD). Le diagnostic de développement est late_development, et l'hypothèse de frais de 0.2500 reste explicite.",
+        "causes": [
+          {
+            "description": "L'année de survenance 1997 concentre la contribution la plus négative au résultat technique (-269.44 k USD), suivie de 1992 (-28.50 k USD).",
+            "evidence_ids": [
+              "EV-0002"
+            ],
+            "category": "accident_year"
+          },
+          {
+            "description": "Le développement tardif est défavorable: facteur tardif pondéré 1.3826 et 2 années de survenance adverses.",
+            "evidence_ids": [
+              "EV-0003"
+            ],
+            "category": "development"
+          },
+          {
+            "description": "Le loss ratio (1.2385) est moins bon que la médiane de la branche (0.4929), avec des quartiles 0.3402 et 0.7084 sur 195 pairs.",
+            "evidence_ids": [
+              "EV-0004"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Entre 1988 et 1997, le loss ratio varie de 4.8709 (worse).",
+            "evidence_ids": [
+              "EV-0005"
+            ],
+            "category": "trend"
+          },
+          {
+            "description": "Le backtest au cutoff 1995 indique 2 années sous-provisionnées et 2 sur-provisionnées (écart agrégé 0.0577).",
+            "evidence_ids": [
+              "EV-0006"
+            ],
+            "category": "backtest"
+          }
+        ],
+        "chiffres_cles": [
+          {
+            "label": "Résultat technique",
+            "value": -179.2765,
+            "unit": "k USD",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Loss ratio",
+            "value": 1.2385,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Combined ratio",
+            "value": 1.4885,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "Contribution résultat 1997",
+            "value": -269.4426,
+            "unit": "k USD",
+            "evidence_id": "EV-0002"
+          },
+          {
+            "label": "Facteur de développement tardif",
+            "value": 1.3826,
+            "unit": "ratio",
+            "evidence_id": "EV-0003"
+          },
+          {
+            "label": "Médiane loss ratio de la branche",
+            "value": 0.4929,
+            "unit": "ratio",
+            "evidence_id": "EV-0004"
+          }
+        ],
+        "limites": [
+          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
+          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
+          "La base ne contient ni sinistres individuels ni données de marché externes.",
+          "Backtest au cutoff 1995: 2 années sous-provisionnées et 2 sur-provisionnées (écart agrégé 0.0577)."
+        ],
+        "explication_suffisante": true
+      },
+      "verification": {
+        "sourced": true,
+        "source_ratio": 1.0,
+        "total_numbers": 29,
+        "sourced_numbers": 29,
+        "unsourced_numbers": [],
+        "cited_evidence_ids": [
+          "EV-0001",
+          "EV-0002",
+          "EV-0003",
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ],
+        "invalid_evidence_ids": [],
+        "invalid_figures": [],
+        "tolerance": "1% relatif, plancher 0.01"
+      },
+      "trace_path": null
+    }
+  ]
+}
