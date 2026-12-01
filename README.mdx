@@ -1,0 +1,242 @@
+---
+title: "Reserving Investigator"
+description: "Architecture, méthode actuarielle et fonctionnement de la boucle d'investigation."
+---
+
+# Reserving Investigator
+
+Reserving Investigator est un démonstrateur d'analyse actuarielle sur des triangles agrégés. Il aide à examiner un résultat technique négatif, à comparer plusieurs pistes et à formuler une conclusion dont les chiffres renvoient à des résultats de calcul identifiables.
+
+Le principe de conception est simple : **le code calcule, l'agent choisit les vérifications et explique ce que les résultats permettent de dire**. Le modèle de langage n'a pas accès libre aux données et n'effectue pas les calculs actuariels.
+
+> **Périmètre.** Le projet utilise le CAS Loss Reserving Database (CLRD), qui contient des données publiques agrégées. Il s'agit d'un outil de démonstration et d'apprentissage, pas d'un avis actuariel ni d'une analyse de données individuelles.
+
+## Démarrer
+
+Prérequis : Python 3.11 ou supérieur.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m src.web
+```
+
+L'interface est disponible sur `http://127.0.0.1:8000`. Sans clé de fournisseur, le mode local déterministe fonctionne. Pour utiliser un modèle compatible avec l'API OpenAI, configure les variables d'environnement décrites dans [Configuration du modèle](#configuration-du-modèle).
+
+La CLI permet de parcourir les portefeuilles et de lancer une enquête sans navigateur :
+
+```powershell
+python -m src.cli list --negative --limit 10
+python -m src.cli run "State Farm Mut Grp | ppauto" --client heuristic
+```
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Question dans l'interface ou la CLI] --> A[Orchestrateur Agent]
+    A <--> L[Client de modèle<br/>LLM ou heuristique]
+    A --> T[Outils à paramètres contrôlés]
+    T --> E[Moteur actuariel déterministe]
+    E --> D[(Données CLRD)]
+    T --> P[Registre des preuves]
+    P --> A
+    A --> V[Validation de la conclusion]
+    V --> R[Vérification des nombres]
+    R --> O[Conclusion et trace]
+```
+
+| Composant | Rôle |
+| --- | --- |
+| `src/data.py` | Charge et sélectionne les triangles et portefeuilles CLRD. |
+| `src/engine/` | Calcule facteurs, ultimes, indicateurs, décompositions, comparaisons et backtests. |
+| `src/tools.py` | Expose des opérations bornées, produit les identifiants de preuve et valide la structure d'une conclusion. |
+| `src/agent.py` | Orchestre les appels au modèle et aux outils dans une boucle avec des limites de temps et d'itérations. |
+| `src/llm.py` | Fournit le client API compatible OpenAI et le client heuristique local. |
+| `src/verifier.py` | Contrôle que les nombres cités dans la conclusion existent dans les preuves citées. |
+| `src/web.py` et `src/web_static/` | Servent l'API locale, les tâches d'analyse et l'interface. |
+
+Cette séparation rend les calculs reproductibles et permet d'examiner séparément le choix des analyses, leurs résultats et la rédaction finale.
+
+## Comment l'agent mène une enquête
+
+L'agent suit une boucle **question → outil → observation → prochaine vérification**. Il ne reçoit pas un bloc de données à interpréter librement : il demande une opération précise à l'un des outils déclarés, puis le moteur renvoie une sortie structurée.
+
+```mermaid
+sequenceDiagram
+    participant Q as Question
+    participant A as Agent
+    participant M as Modèle
+    participant O as Outil
+    participant C as Calculs actuariels
+    participant G as Garde-fous
+    Q->>A: Question et portefeuille
+    loop Jusqu'à une conclusion valide ou une limite atteinte
+        A->>M: Question, contexte et sorties précédentes
+        M->>A: Demande d'appel d'outil
+        A->>G: Vérifier l'outil, les arguments et les répétitions
+        G->>O: Exécuter l'appel accepté
+        O->>C: Calcul déterministe
+        C-->>O: Résultat numérique
+        O-->>A: Résultat + evidence_id, ou erreur
+        A->>M: Ajouter l'observation à la prochaine étape
+    end
+    M->>A: submit_conclusion
+    A->>G: Vérifier les preuves et la structure
+    G-->>Q: Conclusion, limites et trace
+```
+
+En pratique, le déroulement est le suivant :
+
+1. **Cadrer la question.** L'agent reçoit le portefeuille, la question actuelle et, s'il y en a, un historique récent. L'historique sert de contexte ; les faits utiles doivent être vérifiés à nouveau pour l'enquête en cours.
+2. **Choisir un contrôle.** Le modèle sélectionne un outil et ses paramètres à partir de la question et des observations disponibles. Le prompt de travail lui demande de commencer par `get_kpis` pour une enquête sur un déficit, puis de localiser les contributions et de choisir des vérifications adaptées.
+3. **Calculer hors du modèle.** `ToolBox` transmet la demande au moteur déterministe. Le modèle ne calcule ni ratio, ni somme, ni écart à partir des données brutes.
+4. **Lire l'observation.** Un appel réussi renvoie les données, un résumé et un identifiant comme `EV-0003`. La boucle ajoute ce résultat au contexte. Une erreur est aussi remontée au modèle pour qu'il adapte son choix.
+5. **Poursuivre ou s'arrêter.** Le modèle peut demander un autre contrôle. Un appel identique avec les mêmes arguments est bloqué. La boucle s'arrête quand une conclusion passe les validations, ou quand le nombre maximal d'itérations ou le délai global est atteint.
+6. **Valider la conclusion.** La conclusion doit citer au moins deux preuves réellement émises. Un contrôle distinct recherche ensuite les nombres cités dans les sorties associées. Ce contrôle porte sur la traçabilité des chiffres, pas sur la vérité d'une explication causale.
+
+La configuration de l'agent prévoit huit itérations par défaut dans `AgentConfig`. L'API web accepte une limite configurable entre 1 et 16. Une itération est un tour de dialogue avec le modèle ; elle peut contenir plusieurs appels d'outils. Les délais du modèle, des outils et de l'enquête entière sont également bornés.
+
+### Exemple : expliquer un résultat technique négatif
+
+Une enquête utile ne s'arrête pas au signe du résultat. Elle progresse par questions vérifiables :
+
+| Étape | Question vérifiée | Ce que le résultat permet de dire |
+| --- | --- | --- |
+| `get_kpis` | Le résultat est-il négatif ? Quel est le poids relatif des sinistres et des frais supposés ? | Confirme les indicateurs calculés et rappelle que le taux de frais est une hypothèse. |
+| `drill_down` | Quelles années contribuent le plus négativement dans cette décomposition ? | Localise les contributions comptables, sans établir leur cause. |
+| `development_analysis` | Les encourus initiaux ont-ils été dépassés par le développement ultérieur ? | Distingue un niveau initial élevé d'un développement défavorable dans les triangles disponibles. |
+| `compare_to_market` | L'indicateur se situe-t-il haut ou bas dans la même branche ? | Donne une position relative dans CLRD ; ne démontre ni sous-tarification ni anomalie. |
+| `compare_periods` | Les indicateurs diffèrent-ils entre deux années choisies ? | Décrit un écart temporel ; ne permet pas à lui seul d'en attribuer la cause. |
+| `run_backtest` | Comment une projection passée se compare-t-elle à la référence devenue observable ? | Mesure une erreur rétrospective selon la convention du moteur, pas la qualité future garantie. |
+
+Les outils disponibles ne doivent pas tous être appelés systématiquement. L'étape suivante dépend de la question et des faits déjà obtenus. Par exemple, une question portant uniquement sur le positionnement marché appelle une comparaison de marché ; une question sur la fiabilité d'une projection appelle un backtest.
+
+### Ce que signifie « raisonnement » ici
+
+Le projet rend visible une **démarche vérifiable** : la question posée à chaque outil, les paramètres utilisés, le résultat, les preuves associées et les limites de l'interprétation. Il ne cherche pas à afficher ou à enregistrer le raisonnement interne privé du modèle. Les résumés de trace sont des justifications destinées à expliquer le choix d'une analyse, pas une transcription exhaustive de pensées cachées.
+
+Le modèle peut proposer une piste, mais une piste n'est pas un fait. Une conclusion prudente distingue donc :
+
+- **les faits calculés**, rattachés aux sorties d'outils ;
+- **l'interprétation**, qui explique ce que ces faits suggèrent ;
+- **les inconnues**, que les données disponibles ne permettent pas de départager ;
+- **les limites**, liées aux hypothèses et à la méthode.
+
+Si les preuves confirment un résultat négatif sans identifier sa cause, l'agent doit conclure que le déficit est constaté mais que sa cause reste indéterminée. Il ne doit pas transformer une corrélation, une comparaison ou une année contributrice en explication causale.
+
+## Outils et identifiants de preuve
+
+Chaque appel d'outil est limité à un schéma de paramètres. Les appels réussis renvoient un identifiant `EV-xxxx` ; les erreurs ne créent pas de preuve. La conclusion ne peut citer que les identifiants présents dans le registre de cette enquête.
+
+| Outil | Résultat principal |
+| --- | --- |
+| `get_kpis` | Primes, ultimes estimés, frais selon l'hypothèse choisie, résultat technique, loss ratio et combined ratio. |
+| `drill_down` | Contributions par année de survenance ou par délai de développement. |
+| `development_analysis` | Comparaison du niveau initial des encourus et du développement tardif. |
+| `compare_to_market` | Position par rapport aux autres portefeuilles de la même branche dans CLRD. |
+| `compare_periods` | Comparaison des indicateurs entre deux années de survenance. |
+| `run_backtest` | Projection chain-ladder depuis un triangle tronqué et comparaison à une référence ultérieure observable. |
+| `submit_conclusion` | Soumission d'une conclusion structurée avec preuves, explications et limites. |
+
+Le vérificateur numérique recherche les valeurs citées dans les preuves indiquées avec une tolérance d'arrondi. Il ne valide pas la pertinence d'une hypothèse, la causalité, ni la complétude de l'analyse. Une preuve valide atteste qu'un calcul a produit un résultat, pas que l'interprétation proposée est vraie.
+
+## Données, indicateurs et méthode actuarielle
+
+Les triangles CLRD sont agrégés par assureur, branche, année de survenance et délai de développement. Les branches prises en charge sont `comauto`, `medmal`, `othliab`, `ppauto`, `prodliab` et `wkcomp`. Les montants sont en milliers de dollars.
+
+Le résultat technique simplifié utilisé par le projet est :
+
+```text
+Résultat technique = primes acquises − sinistres ultimes estimés − frais estimés
+Frais estimés       = taux de frais choisi × primes acquises
+Loss ratio          = sinistres ultimes estimés / primes acquises
+Combined ratio      = loss ratio + taux de frais choisi
+```
+
+La base ne fournit pas les frais. Le taux par défaut de 25 % est un paramètre de scénario, modifiable dans l'interface et la CLI. Un constat qui dépend de ce taux doit être présenté comme conditionnel.
+
+### Projection chain-ladder
+
+Les facteurs âge-à-âge sont calculés en volume :
+
+```text
+facteur i → i+1 = somme des cumuls au délai i+1 / somme des cumuls au délai i
+```
+
+Seules les années observées aux deux délais contribuent au facteur. Le facteur ultime combine les facteurs futurs applicables au dernier montant payé observé. Si les données ne permettent pas une projection exploitable, le moteur applique les replis configurés vers l'encouru, puis vers le payé disponible, et conserve la méthode retenue.
+
+Cette méthode est déterministe et facile à inspecter, mais elle ne modélise pas explicitement l'inflation, les changements de portefeuille, les ruptures de gestion, les tendances calendaires ou l'incertitude des facteurs. Une décomposition par année localise les montants dans le modèle ; elle ne révèle pas, à elle seule, pourquoi ils sont élevés.
+
+### Lire un S/P négatif ou incohérent
+
+Le terme S/P n'a pas une définition unique : il peut comparer les primes aux sinistres payés, encourus ou ultimes, sur des périodes différentes. Avant de l'interpréter, il faut donc clarifier le numérateur, le dénominateur, la période, la maturité des sinistres et la base de primes.
+
+Si le résultat technique est négatif, l'agent vérifie le signe et les ratios calculés sans recalcul manuel. Si un indicateur est négatif ou inattendu, il doit contrôler sa définition, son unité, la population et la période couvertes, puis confronter les composantes aux autres sorties disponibles. Une valeur surprenante est un signal à investiguer ; elle ne justifie pas de modifier les données ou de relancer arbitrairement les calculs.
+
+## Interpréter un backtest
+
+Le backtest demande : **avec l'information disponible à une date passée, quelle projection aurait été produite, et comment se compare-t-elle aux montants observés ensuite ?** Le triangle est tronqué à une coupure calendaire ; le moteur recalcule les facteurs et la projection sur les seules cellules alors disponibles. Les montants ultérieurs servent de référence.
+
+La référence implémentée est le dernier payé cumulé disponible dans le triangle complet, avec un repli possible sur l'encouru si le payé manque. Le résultat compare donc une projection à un **dernier montant observé**, pas nécessairement à un ultime définitif. Les années utilisant le repli doivent être examinées séparément, car payé et encouru ne sont pas des bases identiques.
+
+```text
+erreur = ultime projeté à la date de coupure − dernier montant observé
+```
+
+Une erreur positive signifie que la projection dépasse cette référence ; une erreur négative signifie qu'elle lui est inférieure. Pour évaluer une méthode, il faut répéter l'exercice sur plusieurs coupures et examiner le biais, les erreurs absolues, leur dispersion, les années extrêmes, le nombre d'années admissibles et les éventuels replis. Un biais moyen proche de zéro peut masquer de grandes erreurs opposées. Un backtest historique ne garantit pas la performance future.
+
+## Configuration du modèle
+
+Le client LLM utilise une API compatible OpenAI. Pour OpenRouter, configure l'URL de base et une clé dans l'environnement avant de démarrer le serveur :
+
+```powershell
+$env:LLM_API_KEY = "votre-cle"
+$env:LLM_MODEL = "google/gemma-4-31b-it:free"
+$env:LLM_BASE_URL = "https://openrouter.ai/api/v1"
+python -m src.web
+```
+
+Le modèle de l'exemple et ses quotas peuvent changer ; il faut choisir dans le catalogue du fournisseur un modèle disponible qui prend en charge les appels d'outils. La clé reste côté serveur : ne la place pas dans le JavaScript de l'interface et ne la committe pas.
+
+En cas d'échec du fournisseur pendant une enquête LLM, notamment une réponse HTTP 429, l'interface relance la question une fois avec le client heuristique local. La réponse indique ce changement de mode et conserve le message d'erreur du fournisseur. Le parcours heuristique est déterministe : il suit une politique codée et n'est pas un autre modèle de langage.
+
+Depuis la CLI, le client externe s'active avec :
+
+```powershell
+python -m src.cli run "State Farm Mut Grp | ppauto" --client llm
+```
+
+## Évaluation et limites
+
+Le dossier `eval/` contient un protocole reproductible sur dix portefeuilles à résultat négatif. La référence déterministe évalue la présence de certaines années contributrices, la direction du développement, le positionnement relatif et le sourçage des chiffres. Ce protocole ne mesure ni la finesse d'une analyse causale, ni la qualité générale d'un modèle LLM.
+
+Les limites à garder présentes à la lecture des résultats sont :
+
+- les frais réels, les données individuelles, l'inflation et les changements de mix ne figurent pas dans la base utilisée ;
+- le taux de frais par défaut est une hypothèse, non une observation ;
+- les triangles courts ou de faible volume peuvent produire des facteurs instables ;
+- les projections ne sont pas accompagnées d'intervalles d'incertitude ;
+- la comparaison de marché est limitée aux portefeuilles publics de la même branche ;
+- le backtest compare à des montants observés ultérieurement, qui ne sont pas toujours des ultimes ;
+- le vérificateur contrôle la provenance numérique, pas le raisonnement causal.
+
+## Arborescence utile
+
+```text
+src/
+  data.py                 chargement et sélection CLRD
+  engine/                 calculs actuariels déterministes
+  tools.py                outils contrôlés et preuves
+  agent.py                orchestration et boucle bornée
+  llm.py                  clients LLM et heuristique
+  verifier.py             contrôle des références numériques
+  web.py                  API et serveur local
+  web_static/             interface web
+eval/                     protocole et résultats de référence
+tests/                    tests unitaires et d'intégration
+docs/README.mdx           documentation détaillée du projet
+```
+
+La documentation est écrite en MDX afin de pouvoir évoluer avec des composants de documentation si le projet en adopte un. Les diagrammes Mermaid donnent une vue du système sans remplacer les détails vérifiables dans le code.
