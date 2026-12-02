@@ -1,0 +1,60 @@
+# Ajouter une méthode de provisionnement
+
+[← Retour à la documentation](../README.mdx)
+
+Le moteur expose un **registre** de méthodes (`src/engine/methods.py`). Une méthode enregistrée devient disponible partout, sans autre modification :
+
+- dans le tableau de bord (résultat technique par méthode, triangle, registre) ;
+- dans l'outil `method_sensitivity` de l'agent (robustesse du signe du résultat) ;
+- dans le backtest glissant (`run_backtest`, `python -m src.cli backtest`), qui la classe parmi les autres.
+
+## Contrat
+
+```python
+from src.engine.methods import register_method
+
+@register_method(
+    "nom_technique",                 # identifiant : lettres, chiffres, _
+    label="Nom affiché",
+    description="Une phrase : ce que fait la méthode et quand l'utiliser.",
+    family="développement",          # libre : développement, sinistralité attendue, ...
+)
+def ma_methode(portfolio):
+    ...
+    return ultimes
+```
+
+- **Entrée** : un `Portfolio` (`src/data.py`). Méthodes utiles : `portfolio.triangle("paid" | "incurred")` (années × délais, `NaN` hors triangle observé), `portfolio.premium`, `portfolio.latest_diagonal(measure)`, `portfolio.origins`, `portfolio.lags`.
+- **Sortie** : une `pd.Series` d'ultimes indexée par année de survenance, ou un `pd.DataFrame` avec une colonne `ultimate`.
+- **Valeurs manquantes** : une valeur absente ou non finie est remplacée par le dernier encouru (puis le dernier payé) et marquée `fallback`.
+- **Pureté** : la fonction ne modifie pas le portefeuille et ne lit que ses données. Elle est relancée sur des triangles tronqués par le backtest : elle ne doit donc dépendre que de ce qu'elle reçoit.
+- **Robustesse** : une méthode qui lève une exception est isolée ; les autres méthodes restent calculées et l'erreur est remontée dans `errors`.
+
+`run_method(nom, portfolio)` normalise la sortie en tableau : `premium`, `latest_paid`, `latest_incurred`, `ultimate`, `reserve` (ultime − payé), `ibnr` (ultime − encouru), `loss_ratio`, `fallback`.
+
+## Exemple fourni
+
+`src/engine/plugins/recent_diagonals.py` enregistre `chainladder_paid_recent` : un chain-ladder dont les facteurs ne sont estimés que sur les cinq dernières années calendaires, utile quand la cadence de règlement a changé. Le module montre comment réutiliser les briques du moteur :
+
+```python
+from src.engine.methods import cumulative_development, register_method
+
+@register_method("chainladder_paid_recent", label="Chain-ladder payé (5 dernières diagonales)",
+                 description="Facteurs estimés sur les cinq dernières années calendaires seulement.",
+                 family="développement")
+def chainladder_paid_recent(portfolio):
+    triangle = portfolio.triangle("paid")
+    cdf = cumulative_development(triangle, recent_factors(triangle))
+    ...
+```
+
+Briques disponibles dans `src/engine/methods.py` : `cumulative_development(triangle, factors=None)` (facteur cumulé vers l'ultime par délai), `percent_developed(triangle)` (cadence, `1 / cdf`), `cape_cod_elr(portfolio)` (S/P a priori Cape Cod), `latest_values(portfolio)`.
+
+## Étapes
+
+1. Créer `src/engine/plugins/ma_methode.py` avec la fonction décorée. Tout module de ce dossier dont le nom ne commence pas par `_` est importé au premier usage du registre.
+2. Vérifier : `python -m src.cli methods` doit lister la méthode ; `python -m src.cli backtest "State Farm Mut Grp | ppauto"` doit la classer.
+3. Écrire un test dans `tests/` : une valeur connue sur un portefeuille, et la propriété attendue (par exemple : sur l'année la plus ancienne, entièrement développée, l'ultime égale le payé).
+4. Relancer `python -m pytest -q` et `python eval/run_eval.py`.
+
+L'empreinte du moteur inclut les fichiers de `src/engine/` : ajouter ou modifier une méthode invalide automatiquement les résultats stockés qui en dépendent.

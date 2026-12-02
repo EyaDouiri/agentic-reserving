@@ -134,3 +134,70 @@ def test_message_text_accepts_strings_and_content_parts():
     assert _message_text("hello") == "hello"
     assert _message_text([{"type": "text", "text": "a"}, {"text": "b"}]) == "ab"
     assert _message_text(None) == ""
+
+
+def test_rate_limit_is_retried_then_succeeds(monkeypatch):
+    import io
+    import urllib.error
+
+    import src.llm as llm_module
+
+    calls = []
+    ok = {"choices": [{"message": {"content": "ok", "tool_calls": []}}]}
+
+    def fake_urlopen(request, timeout):
+        calls.append(timeout)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError(request.full_url, 429, "rate", {"Retry-After": "0"}, io.BytesIO(b"busy"))
+        return FakeResponse(ok)
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(llm_module.time, "sleep", lambda seconds: None)
+    client = OpenAICompatibleClient(api_key="k", model="m", base_url="https://example.test/v1", timeout=30)
+    response = client.complete([{"role": "user", "content": "x"}], [])
+    assert response.content == "ok"
+    assert len(calls) == 2
+
+
+def test_non_retryable_error_fails_immediately(monkeypatch):
+    import io
+    import urllib.error
+
+    calls = []
+
+    def fake_urlopen(request, timeout):
+        calls.append(1)
+        raise urllib.error.HTTPError(request.full_url, 401, "auth", {}, io.BytesIO(b"bad key"))
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    client = OpenAICompatibleClient(api_key="k", model="m", base_url="https://example.test/v1")
+    with pytest.raises(LLMError, match="HTTP 401"):
+        client.complete([{"role": "user", "content": "x"}], [])
+    assert calls == [1]
+
+
+def test_rate_limited_model_falls_back_to_the_next_one(monkeypatch):
+    import io
+    import urllib.error
+
+    seen = []
+    ok = {"choices": [{"message": {"content": "ok", "tool_calls": []}}]}
+
+    def fake_urlopen(request, timeout):
+        model = json.loads(request.data)["model"]
+        seen.append(model)
+        if model == "primary":
+            raise urllib.error.HTTPError(request.full_url, 429, "rate", {}, io.BytesIO(b"busy"))
+        return FakeResponse(ok)
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    client = OpenAICompatibleClient(
+        api_key="k", model="primary", base_url="https://example.test/v1", fallback_models=["backup"]
+    )
+    assert client.complete([{"role": "user", "content": "x"}], []).content == "ok"
+    assert seen == ["primary", "backup"]
+    assert client.active_model == "backup"
+    assert client.switches[0]["to"] == "backup"
+    # The fallback is kept for the rest of the investigation.
+    client.complete([{"role": "user", "content": "y"}], [])
+    assert seen == ["primary", "backup", "backup"]

@@ -108,9 +108,9 @@
             <p class="section-kicker">02 · Investigation</p>
             <h2>Sélectionner un portefeuille</h2>
             <p class="empty-lede">
-              L’agent vérifie le résultat, examine les années contributrices et le
-              développement des sinistres, puis teste la stabilité des ultimes.
-              Chaque conclusion renvoie aux sorties d’outils qui l’étayent.
+              Le tableau de bord calcule le run de provisionnement : méthodes, incertitude,
+              backtest, contrôle des données. L’analyste part de ces résultats stockés, teste
+              des hypothèses concurrentes et cite la preuve de chaque chiffre.
             </p>
             <div class="empty-steps" hidden>
               <div><span>1</span><strong>Constater</strong><p>Primes, ultimes, frais, résultat.</p></div>
@@ -122,6 +122,26 @@
 
           <div class="selection-card card" id="selectionCard" hidden>
             <div id="selectionBody"></div>
+          </div>
+
+          <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="Vue du portefeuille" hidden>
+            <button type="button" class="mode-btn is-active" data-mode="dashboard" role="tab">
+              <strong>Tableau de bord</strong><small>calcul déterministe</small>
+            </button>
+            <button type="button" class="mode-btn" data-mode="agent" role="tab">
+              <strong>Analyste</strong><small>investigation guidée par les preuves</small>
+            </button>
+          </div>
+
+          <div class="dashboard-card card" id="dashboardCard" hidden>
+            <div class="dash-heading">
+              <div>
+                <p class="section-kicker">Run de provisionnement</p>
+                <h2>Tableau de bord actuariel</h2>
+              </div>
+              <p class="dash-meta" id="dashboardMeta"></p>
+            </div>
+            <div id="dashboardBody"></div>
           </div>
 
           <div class="run-card card" id="runCard" hidden>
@@ -235,11 +255,11 @@
       <header class="page-head">
         <div>
           <p class="eyebrow"><span></span> Banc d'essai</p>
-          <h1>Dix pertes, une vérité calculée par le moteur</h1>
+          <h1>Dix pertes et huit questions, une vérité calculée par le moteur</h1>
           <p class="page-lede">
-            L'agent est confronté à dix portefeuilles négatifs. La vérité terrain —
-            années principales, développement, position de marché — est produite par
-            le moteur, jamais par l'agent.
+            L'agent est confronté à dix portefeuilles négatifs puis à des questions de nature
+            différente (S/P négatif, fiabilité de méthode, provisions, primes, marché). La vérité
+            terrain est produite par le moteur, jamais par l'agent.
           </p>
         </div>
         <div class="page-head-actions">
@@ -255,11 +275,11 @@
           <svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>
         </div>
         <div>
-          <strong>Run de référence : client heuristique déterministe</strong>
-          <p>
-            Aucune clé LLM n'était configurée. Ces résultats valident la plomberie de
-            traçabilité et l'orientation des explications, pas la finesse causale d'un modèle.
-            Le même harnais accepte un fournisseur réel avec <code>--client llm</code>.
+          <strong id="evalBannerTitle">Run de référence</strong>
+          <p id="evalBannerText">
+            Le banc vérifie l'orientation des explications et la traçabilité des chiffres,
+            pas la finesse causale d'un modèle. Le même harnais accepte un fournisseur LLM
+            avec <code>--client llm</code>.
           </p>
         </div>
         <span class="pill pill-amber" id="evalClient">heuristic</span>
@@ -296,6 +316,32 @@
         </div>
       </div>
 
+      <div class="table-card card">
+        <div class="table-head-row">
+          <div>
+            <p class="section-kicker">Adaptation à la question</p>
+            <h3>Scénarios de questions</h3>
+          </div>
+          <span class="muted" id="scenarioCount"></span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Scénario</th>
+                <th>Portefeuille</th>
+                <th>Question</th>
+                <th>Contrôles lancés</th>
+                <th>Routage</th>
+                <th>Verdicts</th>
+                <th>Sourcé</th>
+              </tr>
+            </thead>
+            <tbody id="scenarioTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="eval-footnote">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
         <p>
@@ -312,8 +358,8 @@
           <p class="eyebrow"><span></span> Méthode</p>
           <h1>Le calcul au moteur, l'interprétation à l'agent</h1>
           <p class="page-lede">
-            Une séparation stricte : les chiffres naissent dans des fonctions testées,
-            l'agent ne fait que choisir les outils et relier les preuves.
+            Les chiffres naissent dans des fonctions testées et sont stockés une fois calculés ;
+            l'agent choisit les vérifications, départage les hypothèses et relie chaque chiffre à sa preuve.
           </p>
         </div>
       </header>
@@ -323,13 +369,13 @@
           <p class="section-kicker">Définition</p>
           <h2>Le résultat technique</h2>
           <div class="formula">
-            <div><span>Résultat</span><strong>= primes − ultimes − frais</strong></div>
-            <div><span>Frais</span><strong>= 25 % × primes</strong></div>
-            <div><span>Combined</span><strong>= loss ratio + 25 %</strong></div>
+            <div><span>Résultat</span><strong>= P × (1 − frais − S/P)</strong></div>
+            <div><span>Équilibre</span><strong>S/P ultime = 1 − frais</strong></div>
+            <div><span>S/P</span><strong>payé · encouru · ultime</strong></div>
           </div>
           <p class="method-note">
-            Le jeu CAS ne contient pas de frais. Les 25 % sont une hypothèse paramétrable,
-            affichée dans chaque sortie et rappelée dans chaque conclusion.
+            Un résultat est négatif dès que le S/P ultime dépasse le S/P d'équilibre. La base ne
+            contient pas de frais : leur taux est un paramètre (25 % par défaut), rappelé dans chaque sortie.
           </p>
         </article>
 
@@ -341,40 +387,92 @@
             <li><span>02</span> Citer un nombre absent des sorties d'outils.</li>
             <li><span>03</span> Inventer un <code>evidence_id</code>.</li>
             <li><span>04</span> Conclure avec moins de deux preuves distinctes.</li>
-            <li><span>05</span> Répéter indéfiniment le même appel.</li>
+            <li><span>05</span> Relancer un calcul déjà stocké ou répéter un appel identique.</li>
           </ul>
         </article>
       </div>
 
       <div class="method-section">
         <div class="method-section-head">
-          <p class="section-kicker">Boîte à outils</p>
-          <h2>Six outils, six questions</h2>
+          <p class="section-kicker">Démarche</p>
+          <h2>Constater, contrôler, puis départager des hypothèses</h2>
         </div>
-        <div class="tool-grid">
-          <article class="tool-card"><span class="tool-index">01</span><h3>get_kpis</h3><p>Constater primes, ultimes, frais, résultat et ratios.</p><code>EV-0001</code></article>
-          <article class="tool-card"><span class="tool-index">02</span><h3>drill_down</h3><p>Localiser la perte par année de survenance ou par délai.</p><code>EV-0002</code></article>
-          <article class="tool-card"><span class="tool-index">03</span><h3>compare_to_market</h3><p>Situer le loss ratio face aux quartiles de la branche.</p><code>EV-0004</code></article>
-          <article class="tool-card"><span class="tool-index">04</span><h3>compare_periods</h3><p>Mesurer une dérive entre deux années de survenance.</p><code>EV-0006</code></article>
-          <article class="tool-card"><span class="tool-index">05</span><h3>development_analysis</h3><p>Distinguer niveau initial élevé et développement tardif.</p><code>EV-0003</code></article>
-          <article class="tool-card"><span class="tool-index">06</span><h3>run_backtest</h3><p>Tester la stabilité du chain-ladder sur un triangle tronqué.</p><code>EV-0007</code></article>
+        <div class="hypothesis-tree">
+          <div class="tree-root"><strong>S/P ultime &gt; S/P d'équilibre</strong><small>constat : get_kpis · contrôle : data_quality</small></div>
+          <div class="tree-branches">
+            <div><b>Données</b><span>montants négatifs, primes nulles, recours, faible volume</span><code>data_quality</code></div>
+            <div><b>Frais</b><span>S/P &lt; 1 mais combined &gt; 1 : la perte dépend de l'hypothèse</span><code>get_kpis</code></div>
+            <div><b>Primes</b><span>baisse de volume ou de tarif, effet primes</span><code>trend_analysis</code></div>
+            <div><b>Sinistralité</b><span>hausse du S/P dans le temps, effet S/P</span><code>trend_analysis</code></div>
+            <div><b>Années</b><span>perte concentrée ou diffuse</span><code>drill_down</code></div>
+            <div><b>Provisions</b><span>niveau initial élevé ou mali tardif</span><code>development_analysis</code></div>
+            <div><b>Méthode</b><span>signe robuste ? écart vs incertitude de Mack</span><code>method_sensitivity</code></div>
+            <div><b>Projection</b><span>biais historique de sous- ou surestimation</span><code>run_backtest</code></div>
+            <div><b>Marché</b><span>plus sinistré que les pairs de la branche ?</span><code>compare_to_market</code></div>
+          </div>
+          <p class="method-note">Chaque hypothèse est conclue <em>confirmée</em>, <em>écartée</em> ou <em>indéterminée</em>, avec ses preuves. Les contrôles suivants dépendent des résultats : un backtest n'est demandé que si la méthode, le développement ou la maturité des pires années le justifient ; avec des données inexploitables, l'analyse économique s'arrête.</p>
         </div>
       </div>
 
       <div class="method-section">
         <div class="method-section-head">
           <p class="section-kicker">Architecture</p>
-          <h2>Un pipeline vérifiable</h2>
+          <h2>Calculer une fois, investiguer autant que nécessaire</h2>
         </div>
         <div class="pipeline">
-          <div class="pipe-step"><span>01</span><strong>Données</strong><p>CAS CLRD via chainladder, triangle supérieur observé.</p></div>
+          <div class="pipe-step"><span>01</span><strong>Données</strong><p>CAS CLRD, triangles payés et encourus, primes acquises.</p></div>
           <div class="pipe-arrow"></div>
-          <div class="pipe-step"><span>02</span><strong>Moteur</strong><p>Chain-ladder, KPI, décompositions, benchmark, backtest.</p></div>
+          <div class="pipe-step"><span>02</span><strong>Moteur</strong><p>Registre de méthodes, Mack, diagnostics, backtest glissant.</p></div>
           <div class="pipe-arrow"></div>
-          <div class="pipe-step"><span>03</span><strong>Agent</strong><p>Boucle bornée, 8 itérations, outils JSON, trace.</p></div>
+          <div class="pipe-step"><span>03</span><strong>Stockage des runs</strong><p>Chaque résultat est calculé une fois puis relu (mémoire, disque).</p></div>
           <div class="pipe-arrow"></div>
-          <div class="pipe-step"><span>04</span><strong>Vérificateur</strong><p>Chaque nombre de la conclusion est retrouvé dans une preuve.</p></div>
+          <div class="pipe-step"><span>04</span><strong>Agent</strong><p>Outils bornés, hypothèses, conclusion structurée et sourcée.</p></div>
+          <div class="pipe-arrow"></div>
+          <div class="pipe-step"><span>05</span><strong>Vérificateur</strong><p>Chaque nombre cité est retrouvé dans la preuve citée.</p></div>
         </div>
+      </div>
+
+      <div class="method-section">
+        <div class="method-section-head">
+          <p class="section-kicker">Boîte à outils</p>
+          <h2>Neuf outils, une question chacun</h2>
+        </div>
+        <div class="tool-grid">
+          <article class="tool-card"><span class="tool-index">01</span><h3>get_kpis</h3><p>Primes, S/P payé, encouru et ultime, provisions, équilibre.</p></article>
+          <article class="tool-card"><span class="tool-index">02</span><h3>data_quality</h3><p>Les données permettent-elles d'interpréter un ratio ?</p></article>
+          <article class="tool-card"><span class="tool-index">03</span><h3>drill_down</h3><p>Quelles années ou quels délais portent la perte ?</p></article>
+          <article class="tool-card"><span class="tool-index">04</span><h3>trend_analysis</h3><p>Primes en baisse ou S/P en hausse ? Décomposition exacte.</p></article>
+          <article class="tool-card"><span class="tool-index">05</span><h3>compare_periods</h3><p>Écart entre deux années, effet primes et effet S/P.</p></article>
+          <article class="tool-card"><span class="tool-index">06</span><h3>development_analysis</h3><p>Niveau initial élevé ou mali de liquidation ?</p></article>
+          <article class="tool-card"><span class="tool-index">07</span><h3>method_sensitivity</h3><p>Le signe dépend-il de la méthode ? Écart-type de Mack.</p></article>
+          <article class="tool-card"><span class="tool-index">08</span><h3>compare_to_market</h3><p>Position face aux quartiles de la branche.</p></article>
+          <article class="tool-card"><span class="tool-index">09</span><h3>run_backtest</h3><p>Méthodes relancées à des dates passées, AvE et dérive.</p></article>
+        </div>
+      </div>
+
+      <div class="method-grid">
+        <article class="method-card">
+          <p class="section-kicker">Backtesting</p>
+          <h2>Comparer à maturité égale</h2>
+          <ul class="plain-list">
+            <li>Le triangle est tronqué à une date passée ; chaque méthode est relancée sur ces seules données.</li>
+            <li><b>AvE</b> : payés observés depuis la coupure / payés attendus par la cadence de la méthode, au même délai.</li>
+            <li><b>Dérive</b> : ultime estimé à la coupure vs ultime estimé aujourd'hui par la même méthode.</li>
+            <li>Plusieurs coupures ; classement par dérive moyenne ; le biais signé indique une sous- ou surestimation.</li>
+          </ul>
+        </article>
+        <article class="method-card">
+          <p class="section-kicker">Extensibilité</p>
+          <h2>Ajouter une méthode</h2>
+          <pre class="code-block">from src.engine.methods import register_method
+
+@register_method("ma_methode", label="Ma méthode",
+                 description="Une phrase.")
+def ma_methode(portfolio):
+    return ultimes  # pd.Series par année</pre>
+          <p class="method-note">Un fichier dans <code>src/engine/plugins/</code> suffit : la méthode apparaît dans le tableau de bord, le backtest et l'outil <code>method_sensitivity</code>.</p>
+          <ul class="registry-mini" id="methodRegistry"></ul>
+        </article>
       </div>
 
       <div class="method-grid method-grid-bottom">
@@ -382,25 +480,25 @@
           <p class="section-kicker">Limites</p>
           <h2>Ce que le projet ne prétend pas faire</h2>
           <ul class="plain-list">
-            <li>Le taux de frais de 25 % reste une hypothèse.</li>
-            <li>Pas de bootstrap ni d'intervalle de confiance.</li>
-            <li>Pas de sinistres individuels, d'inflation ou de changement de mix.</li>
-            <li>Les petits triangles peuvent produire des facteurs instables.</li>
+            <li>Le taux de frais reste une hypothèse ; le signe du résultat peut en dépendre.</li>
+            <li>Base agrégée : ni fréquence, ni coût moyen, ni exposition, ni sinistres graves.</li>
+            <li>Incertitude : erreur de Mack uniquement, sans bootstrap ni facteur de queue.</li>
+            <li>Les petits triangles produisent des facteurs instables, signalés par le contrôle des données.</li>
           </ul>
         </article>
         <article class="method-card method-links">
           <p class="section-kicker">Pour aller plus loin</p>
           <h2>Documentation et résultats</h2>
           <a href="/api/docs" target="_blank" rel="noopener">
-            <span><strong>Documentation complète</strong><small>12 sections, méthode et limites</small></span>
+            <span><strong>Documentation complète</strong><small>Architecture, méthodes, démarche, limites</small></span>
             <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>
           </a>
           <a href="/api/eval/report" target="_blank" rel="noopener">
-            <span><strong>Rapport d'évaluation</strong><small>Tableau et synthèse du run réel</small></span>
+            <span><strong>Rapport d'évaluation</strong><small>Banc de dix portefeuilles et scénarios</small></span>
             <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>
           </a>
-          <a href="/api/eval" target="_blank" rel="noopener">
-            <span><strong>Résultats JSON</strong><small>Données brutes du banc d'essai</small></span>
+          <a href="/api/methods" target="_blank" rel="noopener">
+            <span><strong>Registre des méthodes</strong><small>Méthodes disponibles (JSON)</small></span>
             <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>
           </a>
         </article>
@@ -421,6 +519,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="/assets/dashboard.js" defer></script>
   <script src="/assets/app.js" defer></script>
 </body>
 </html>

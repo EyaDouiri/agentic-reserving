@@ -25,11 +25,12 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src.agent import Agent, AgentConfig
+from src.dashboard import build_dashboard
 from src.catalog import (
     CACHE_PATH,
     filter_rows,
@@ -39,14 +40,16 @@ from src.catalog import (
 )
 from src.data import DataError, PortfolioNotFound, resolve_portfolio
 from src.engine.kpis import EXPENSE_RATIO_HYPOTHESIS
+from src.engine.methods import available_methods
+from src.engine.store import default_store
 from src.llm import HeuristicClient, LLMConfigError, OpenAICompatibleClient
-from src.tools import ToolBox
+from src.tools import INVESTIGATION_TOOLS, ToolBox
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = Path(__file__).resolve().parent / "web_static"
 EVAL_PATH = ROOT / "eval" / "results" / "eval_results.json"
 REPORT_PATH = ROOT / "eval" / "results" / "eval_report.md"
-DOCS_PATH = ROOT / "docs" / "README.mdx"
+DOCS_PATH = ROOT / "README.mdx"
 
 LOB_LABELS = {
     "comauto": "Commercial auto",
@@ -126,7 +129,18 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Reserving Investigator", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Reserving Investigator", version="1.1.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def revalidate_interface(request, call_next):
+    """Make browsers revalidate the interface files so an update is never stale."""
+
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.startswith("/assets/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 def _eval_payload() -> dict[str, Any]:
@@ -174,6 +188,7 @@ def _eval_payload() -> dict[str, Any]:
         "summary": data.get("summary", {}),
         "rows": rows,
         "report": report,
+        "scenarios": data.get("scenarios", []),
     }
 
 
@@ -188,6 +203,8 @@ class Job:
     question: str
     timeout_seconds: float
     conversation_history: list[dict[str, str]] = field(default_factory=list)
+    model: str | None = None
+    model_switches: list[dict[str, str]] = field(default_factory=list)
     status: str = "queued"
     created_at: str = field(default_factory=_now)
     started_at: str | None = None
@@ -211,6 +228,8 @@ class Job:
                 "id": self.id,
                 "portfolio": {"insurer": self.insurer, "lob": self.lob},
                 "client": self.client,
+                "model": self.model,
+                "model_switches": list(self.model_switches),
                 "config": {
                     "expense_ratio": self.expense_ratio,
                     "max_iterations": self.max_iterations,
@@ -317,8 +336,12 @@ def _run_job(job_id: str) -> None:
             conversation_history=job.conversation_history,
         ).run()
         # Keep the chat useful during shared-pool rate limits or upstream outages.
-        if client_name == "llm" and run.final is None and run.stop_reason == "llm_error":
+        # Any LLM run without a valid conclusion (provider error, time or iteration
+        # budget exhausted) is answered by the local analyst, which reads the same
+        # stored results and therefore answers in seconds.
+        if client_name == "llm" and run.final is None:
             provider_error = run.error or "Erreur fournisseur inconnue"
+            run_stop = run.stop_reason
             fallback_toolbox = ToolBox(expense_ratio=job.expense_ratio)
             fallback_config = AgentConfig(
                 max_iterations=job.max_iterations,
@@ -339,12 +362,15 @@ def _run_job(job_id: str) -> None:
             run.trace["provider_error"] = provider_error
             run.trace["fallback_client"] = "heuristic"
             run.trace["fallback_notice"] = (
-                "Le fournisseur LLM était indisponible. Cette réponse a été produite "
-                "par le parcours déterministe local."
-            )
+                ("Le fournisseur LLM était indisponible. " if run_stop == "llm_error" else
+                 "Le modèle de langage n'a pas conclu dans le temps imparti. ")
+                + "Cette réponse a été produite par l'analyste local, à partir des mêmes résultats stockés.")
             client_name = "heuristic_fallback"
         with job.lock:
             job.client = client_name
+            if hasattr(client, "active_model"):
+                job.model = client.active_model if client_name == "llm" else None
+                job.model_switches = list(getattr(client, "switches", []))
             job.entries = [dict(entry) for entry in run.trace.get("entries", [])]
             job.evidence = dict(run.evidence)
             job.final = run.final
@@ -382,7 +408,7 @@ class InvestigationRequest(BaseModel):
     client: Literal["heuristic", "llm", "auto"] = "heuristic"
     expense_ratio: float = Field(default=EXPENSE_RATIO_HYPOTHESIS, ge=0.0, le=1.0)
     max_iterations: int = Field(default=12, ge=1, le=16)
-    timeout_seconds: float = Field(default=180.0, ge=10.0, le=600.0)
+    timeout_seconds: float = Field(default=420.0, ge=10.0, le=900.0)
     question: str = Field(
         default="Pourquoi le résultat technique de ce portefeuille est-il négatif ?",
         min_length=1,
@@ -443,9 +469,13 @@ def meta() -> dict[str, Any]:
             "model": model,
             "provider": provider,
         },
+        "tools": list(INVESTIGATION_TOOLS),
+        "methods": [spec.public() for spec in available_methods()],
+        "store": default_store().stats(),
         "eval": {
             "available": eval_payload.get("available", False),
             "summary": eval_payload.get("summary", {}),
+            "n_scenarios": len(eval_payload.get("scenarios", [])),
             "generated_at": eval_payload.get("generated_at"),
             "client": eval_payload.get("client"),
         },
@@ -487,6 +517,24 @@ def portfolios(
         "expense_ratio": catalog.get("expense_ratio"),
         "lob_labels": LOB_LABELS,
     }
+
+
+@app.get("/api/methods")
+def methods() -> dict[str, Any]:
+    return {"items": [spec.public() for spec in available_methods()]}
+
+
+@app.get("/api/dashboard")
+def dashboard(
+    insurer: str,
+    lob: str,
+    expense_ratio: float = Query(default=EXPENSE_RATIO_HYPOTHESIS, ge=0.0, le=1.0),
+) -> dict[str, Any]:
+    try:
+        portfolio = resolve_portfolio({"insurer": insurer, "lob": lob})
+    except (PortfolioNotFound, ValueError, DataError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return build_dashboard(portfolio, expense_ratio)
 
 
 @app.get("/api/eval")
@@ -580,8 +628,14 @@ app.mount("/assets", StaticFiles(directory=WEB_DIR), name="assets")
 
 
 @app.get("/", include_in_schema=False)
-def index() -> FileResponse:
-    return FileResponse(WEB_DIR / "index.html")
+def index() -> HTMLResponse:
+    """Serve the interface with asset URLs versioned by modification time."""
+
+    html = (WEB_DIR / "index.html").read_text(encoding="utf-8")
+    for name in ("styles.css", "dashboard.js", "app.js"):
+        version = int((WEB_DIR / name).stat().st_mtime)
+        html = html.replace(f'/assets/{name}"', f'/assets/{name}?v={version}"')
+    return HTMLResponse(html)
 
 
 @app.get("/favicon.svg", include_in_schema=False)

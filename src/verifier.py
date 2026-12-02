@@ -16,7 +16,7 @@ EVIDENCE_ID_RE = re.compile(r"\bEV-\d+\b")
 NUMBER_RE = re.compile(
     r"(?<![A-Za-z0-9_])[-+]?"
     r"(?:\d{1,3}(?:[ \u00a0]\d{3})+|\d{1,3}(?:,\d{3})+|\d+)"
-    r"(?:[.,]\d+)?%?(?!\d)"
+    r"(?:[.,]\d+)?(?:[   ]?%)?(?!\d)"
 )
 RELATIVE_TOLERANCE = 0.01
 ABSOLUTE_TOLERANCE = 0.01
@@ -25,7 +25,7 @@ ABSOLUTE_TOLERANCE = 0.01
 def _parse_number(raw: str) -> set[float]:
     """Parse one numeric token, accepting French and English separators."""
 
-    text = raw.strip().replace("\u00a0", " ").replace(" ", "")
+    text = raw.strip().replace("\u00a0", " ").replace("\u202f", " ").replace(" ", "")
     percent = text.endswith("%")
     text = text.rstrip("%")
     parsed_values: set[float] = set()

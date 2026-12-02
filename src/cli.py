@@ -137,10 +137,46 @@ def _cmd_run(args: argparse.Namespace) -> int:
     return 0 if run.final is not None else 1
 
 
+def _cmd_methods(args: argparse.Namespace) -> int:
+    from src.engine.methods import available_methods
+
+    for spec in available_methods():
+        origin = "intégrée" if spec.builtin else "plugin"
+        print(f"{spec.name:<26} {origin:<9} {spec.label}")
+        print(f"{'':<36} {spec.description}")
+    return 0
+
+
+def _cmd_backtest(args: argparse.Namespace) -> int:
+    from src.engine.backtest import rolling_backtest
+
+    try:
+        portfolio = resolve_portfolio(args.portfolio)
+    except (PortfolioNotFound, ValueError) as exc:
+        print(f"Portefeuille introuvable: {exc}", file=sys.stderr)
+        return 2
+    cutoffs = [args.cutoff] if args.cutoff else None
+    result = rolling_backtest(portfolio, cutoffs=cutoffs)
+    if args.json:
+        payload = {key: value for key, value in result.items() if key != "detail"}
+        print(json.dumps(payload, ensure_ascii=False, indent=2, default=float))
+        return 0
+    print(f"{portfolio.label} — coupures {result['cutoffs']} -> {result['valuation_year']}")
+    print(f"{'#':<3}{'méthode':<26}{'dérive moy.':>12}{'biais':>10}{'AvE':>8}  sens")
+    for row in result["ranking"]:
+        print(
+            f"{row['rank']:<3}{row['method']:<26}{row['mean_abs_relative_drift']:>12.2%}"
+            f"{row['bias']:>+10.2%}{row['mean_ave_ratio']:>8.3f}  {row['direction']}"
+        )
+    for key, error in result["errors"].items():
+        print(f"  ! {key}: {error}", file=sys.stderr)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="reserving-investigator",
-        description="Explique le résultat technique négatif d'un portefeuille CAS.",
+        description="Provisionnement non-vie sur la base CAS : méthodes, backtest et investigation guidée par les preuves.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -166,6 +202,15 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--json", action="store_true", help="Sortie JSON brute, sans rendu rich.")
     run.add_argument("--verbose", action="store_true", help="Affiche aussi la trace en temps réel.")
     run.set_defaults(func=_cmd_run)
+
+    methods = sub.add_parser("methods", help="Lister les méthodes de provisionnement du registre.")
+    methods.set_defaults(func=_cmd_methods)
+
+    backtest = sub.add_parser("backtest", help="Backtest glissant de toutes les méthodes.")
+    backtest.add_argument("portfolio", help="'Assureur | Branche'.")
+    backtest.add_argument("--cutoff", type=int, help="Une seule année de coupure.")
+    backtest.add_argument("--json", action="store_true")
+    backtest.set_defaults(func=_cmd_backtest)
     return parser
 
 

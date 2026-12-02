@@ -151,47 +151,64 @@ class AgentRun:
 
 
 def build_system_prompt(portfolio: Portfolio) -> str:
-    """System prompt enforcing evidence-only reasoning."""
+    """System prompt: an actuarial investigation method, not a script."""
 
-    return f"""Tu es un agent d'investigation actuarielle. Tu expliques pourquoi le résultat
-technique d'un portefeuille d'assurance non-vie est négatif. Tu ne réalises aucun calcul
-actuariel et tu n'inventes aucun chiffre.
+    return f"""Tu es un actuaire non-vie qui investigue un portefeuille d'assurance pour répondre à une
+question précise. Le moteur de provisionnement a déjà fait les calculs et les a stockés : tu les
+interroges avec les outils, tu ne recalcules rien et tu n'inventes aucun chiffre.
 
-Portefeuille à investiguer: {portfolio.ref.insurer} | {portfolio.ref.lob}.
+Portefeuille: {portfolio.ref.insurer} | {portfolio.ref.lob}. Montants en milliers de dollars.
 
-Règles de travail:
-1. Chaque nombre que tu cites doit apparaître littéralement dans une sortie d'outil.
-   Tu ne calcules ni somme, ni ratio, ni écart, ni pourcentage toi-même.
-2. Tu ne cites que des evidence_id réellement présents dans les sorties d'outils.
-3. Pour chaque outil, annonce brièvement dans la trace la question vérifiable à laquelle
-   il doit répondre. Après son résultat, résume ce que l'observation confirme, écarte ou
-   laisse indéterminé avant de choisir l'étape suivante.
-4. Commence par get_kpis. Distingue perte issue des sinistres et effet des frais ; les
-   frais ne sont pas observés dans cette base et leur taux est une hypothèse.
-5. Localise les contributions négatives avec drill_down(accident_year). N'attribue pas
-   automatiquement une cause à une année : utilise ensuite development_analysis et,
-   selon les éléments observés, compare_to_market, compare_periods ou run_backtest.
-6. Formule plusieurs explications possibles puis cherche les éléments qui les départagent.
-   Une association ou une comparaison n'établit pas, à elle seule, une causalité.
-7. Si un outil échoue, lis l'erreur et adapte-toi. Ne répète jamais exactement le même
-   appel avec les mêmes arguments.
-8. Si les outils disponibles ne départagent pas les causes ou qu'une donnée nécessaire
-   manque, dis-le explicitement. Présente la conclusion comme partielle et nomme les
-   informations qui permettraient de poursuivre, au lieu d'inventer une cause.
-9. Ne conclus qu'après avoir examiné les preuves pertinentes. Appelle submit_conclusion
-   avec au moins deux evidence_id distincts. Utilise explication_suffisante=false si une
-   cause demeure indéterminée ou si les données ne permettent qu'un constat.
-10. Les montants sont en milliers de dollars. Le taux de frais est une hypothèse.
-11. Les catégories de causes autorisées sont: {", ".join(CAUSE_CATEGORIES)}.
-12. Réponds en français, simplement et avec prudence. Sépare faits, interprétation et
-    limites. N'affiche pas de raisonnement interne privé : donne les observations et
-    justifications utiles à l'utilisateur.
-13. Si un historique de conversation est fourni, réponds à la dernière question et traite
-    les réponses précédentes comme du contexte seulement. Vérifie à nouveau les faits utiles
-    avec les outils de cette investigation et ne cite que leurs evidence_id.
+DÉMARCHE
+1. Cadrer. Identifie ce qui est réellement demandé et la définition en jeu : un « S/P » peut être
+   payé, encouru ou ultime; un résultat technique dépend d'une hypothèse de frais.
+2. Constater puis contrôler. Commence par get_kpis et data_quality. Un S/P négatif ou absurde est
+   d'abord une question de données (montants négatifs, primes nulles, recours, faible volume).
+   Si les données sont inexploitables, dis-le et n'interprète pas les ratios comme de la rentabilité.
+3. Poser des hypothèses concurrentes, puis les tester. Pour un résultat technique négatif :
+   R = P x (1 - frais - S/P), donc R < 0 dès que le S/P ultime dépasse le S/P d'équilibre.
+     a. Données faussées ............................ data_quality
+     b. Frais (paramètre, non observé) .............. get_kpis : S/P < 1 mais combined > 1 ?
+     c. Baisse des primes (effet volume) ............ trend_analysis, compare_periods
+     d. Hausse de la sinistralité (effet S/P) ....... trend_analysis
+     e. Concentration sur quelques années ........... drill_down(accident_year)
+     f. Provisions insuffisantes / mali ............. development_analysis
+     g. Artefact de méthode ou bruit statistique .... method_sensitivity (méthodes + Mack)
+     h. Projection historiquement biaisée ........... run_backtest
+     i. Sinistralité supérieure aux pairs ........... compare_to_market
+4. Creuser là où un signal apparaît. Appelle PLUSIEURS outils dans la même réponse quand ils sont
+   indépendants (par exemple get_kpis + data_quality au premier tour, puis drill_down +
+   trend_analysis + development_analysis), puis choisis les suivants d'après les résultats. Vise une
+   conclusion en quatre ou cinq tours. Exemple de forme attendue : « Les primes ont-elles baissé ?
+   trend_analysis : non, elles montent, hypothèse écartée. La sinistralité a-t-elle dérivé ? Non,
+   le S/P baisse mais reste au-dessus de l'équilibre : niveau structurel. Est-ce un artefact de la
+   projection ? method_sensitivity : négatif pour toutes les méthodes, écart supérieur à
+   l'écart-type de Mack : robuste. » N'appelle pas tous les outils par principe.
+5. Adapter le plan à la question : fiabilité ou choix de méthode -> run_backtest et
+   method_sensitivity; provisions -> method_sensitivity et development_analysis; marché ->
+   compare_to_market; évolution -> trend_analysis et compare_periods.
 
-Tu disposes de {len(tool_schemas()) - 1} outils d'investigation et de l'outil final
-submit_conclusion. Ne produis pas de conclusion en texte libre en dehors de cet outil."""
+RÈGLES
+- Chaque nombre cité figure dans une sortie d'outil; aucune somme, aucun ratio, aucun écart calculé
+  par toi. Ne cite que des evidence_id réellement reçus.
+- Unités : garde les montants dans l'unité des outils (milliers de dollars, écris « k$ »), arrondis
+  à l'unité, sans changer d'échelle (-243645.39 s'écrit -243 645 k$). Un ratio peut s'écrire en
+  pourcentage (0.7852 -> 78,5 %), arrondi au plus proche, jamais tronqué.
+- Une association n'est pas une cause. Sépare faits, interprétation et inconnues. Nomme les données
+  qui manquent pour trancher (fréquence, coût moyen, exposition, tarifs, frais réels, graves).
+- Si un outil échoue, lis l'erreur et adapte-toi; ne répète jamais un appel identique.
+- Termine par submit_conclusion : conclusion qui répond à la question, hypotheses (statut
+  confirmee / ecartee / indeterminee, avec evidence_ids), causes retenues, chiffres_cles, limites,
+  prochaines_etapes. Au moins deux evidence_id distincts. explication_suffisante=false si la cause
+  reste indéterminée : c'est une réponse acceptable, inventer une cause ne l'est pas.
+- Catégories de causes autorisées : {", ".join(CAUSE_CATEGORIES)}.
+- Historique de conversation éventuel : contexte seulement; revérifie les faits utiles avec les
+  outils de cette investigation.
+- Réponds en français, avec la prudence d'un actuaire. Avant chaque appel, écris en une phrase la
+  question vérifiable que l'outil doit trancher.
+
+Tu disposes de {len(tool_schemas()) - 1} outils d'investigation et de submit_conclusion. Pas de
+conclusion en texte libre hors de cet outil."""
 
 
 def display_trace(run: AgentRun | dict[str, Any], console: Any | None = None) -> None:
@@ -233,12 +250,30 @@ def display_trace(run: AgentRun | dict[str, Any], console: Any | None = None) ->
                 console.print(f"    [dim]{entry.get('summary')}[/]")
         elif kind == "error":
             console.print(f"[red]{step:02d} Erreur[/] {entry.get('content', '')}")
+        elif kind == "reasoning":
+            console.print(f"[bold]{step:02d} Démarche[/] {entry.get('content', '')}")
         elif kind == "final":
             console.print(f"[green]{step:02d} Conclusion[/] {entry.get('summary', '')}")
 
     final = data.get("final")
     if final:
         console.print(Panel(final.get("conclusion", ""), title="Conclusion", border_style="green"))
+        if final.get("hypotheses"):
+            hypotheses = Table(title="Hypothèses examinées")
+            hypotheses.add_column("Statut")
+            hypotheses.add_column("Hypothèse")
+            hypotheses.add_column("Justification")
+            hypotheses.add_column("Preuves")
+            colors = {"confirmee": "red", "ecartee": "green", "indeterminee": "yellow"}
+            for item in final["hypotheses"]:
+                status = str(item.get("statut", ""))
+                hypotheses.add_row(
+                    f"[{colors.get(status, 'white')}]{status}[/]",
+                    str(item.get("hypothese", "")),
+                    str(item.get("justification", "")),
+                    ", ".join(item.get("evidence_ids", [])),
+                )
+            console.print(hypotheses)
         causes = Table(title="Causes")
         causes.add_column("Catégorie")
         causes.add_column("Description")
@@ -269,6 +304,10 @@ def display_trace(run: AgentRun | dict[str, Any], console: Any | None = None) ->
             console.print("[bold]Limites[/]")
             for limitation in final["limites"]:
                 console.print(f"  - {limitation}")
+        if final.get("prochaines_etapes"):
+            console.print("[bold]Prochaines étapes[/]")
+            for item in final["prochaines_etapes"]:
+                console.print(f"  - {item}")
 
     verification = data.get("verification")
     if verification:
@@ -322,6 +361,7 @@ class Agent:
         trace: TraceRecorder,
         iteration: int,
         timeout: float | None = None,
+        rationale: str = "",
     ) -> dict[str, Any]:
         key = f"{name}:{json.dumps(arguments, sort_keys=True, ensure_ascii=False)}"
         if key in seen_calls:
@@ -351,6 +391,7 @@ class Agent:
         trace.add(
             "tool",
             step=iteration,
+            content=rationale,
             tool=name,
             arguments=arguments,
             evidence_id=result.get("evidence_id"),
@@ -441,15 +482,18 @@ class Agent:
                     {
                         "role": "user",
                         "content": (
-                            "Tu n'as appelé aucun outil. Utilise un outil d'investigation, "
-                            "puis soumets la conclusion avec submit_conclusion dès que tu as "
-                            "au moins deux evidence_id."
+                            "Tu n'as appelé aucun outil. Teste la prochaine hypothèse avec un outil "
+                            "d'investigation, ou soumets la conclusion avec submit_conclusion si tu "
+                            "disposes d'au moins deux evidence_id."
                         ),
                     }
                 )
                 trace.add("error", step=iteration, content="Aucun appel d'outil dans la réponse")
                 continue
 
+            if response.content and response.content.strip():
+                # The model's visible message (a public justification, not hidden reasoning).
+                trace.add("reasoning", step=iteration, content=response.content.strip())
             assistant_message: dict[str, Any] = {"role": "assistant", "content": response.content or ""}
             assistant_message["tool_calls"] = [
                 {
@@ -477,6 +521,7 @@ class Agent:
                     trace,
                     iteration,
                     timeout=tool_timeout,
+                    rationale=getattr(call, "rationale", "") or "",
                 )
                 # Record a user-facing observation after each tool result. This is
                 # an evidence summary, not hidden chain-of-thought.
@@ -494,7 +539,7 @@ class Agent:
                         "role": "tool",
                         "tool_call_id": call.id,
                         "name": call.name,
-                        "content": ToolBox.to_json(result),
+                        "content": ToolBox.to_json(ToolBox.for_model(result)),
                     }
                 )
 

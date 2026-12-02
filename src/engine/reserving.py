@@ -1,9 +1,9 @@
-"""Chain-ladder reserving, development diagnostics and backtesting.
+"""Chain-ladder reserving, development diagnostics and triangle truncation.
 
 All functions are deterministic and operate on the cumulative paid triangle
 (or, for diagnostics, on the incurred triangle) of a single portfolio.  The
-lower triangle is never filled for estimation; it is only used as the observed
-outcome in the backtest.
+truncation helpers rebuild the triangle as it was known at a past calendar
+year; they are used by :mod:`src.engine.backtest`.
 """
 
 from __future__ import annotations
@@ -383,68 +383,3 @@ def truncate_portfolio(portfolio: Portfolio, cutoff_year: int) -> Portfolio:
     origins = pd.Index(sorted(data["origin_year"].unique()), name="origin_year")
     lags = pd.Index(sorted(data["development_lag"].unique()), name="development_lag")
     return Portfolio(ref=portfolio.ref, data=data, origins=origins, lags=lags)
-
-
-def backtest(portfolio: Portfolio, cutoff_year: int, fallback: FallbackMethod = "incurred") -> dict[str, object]:
-    """Project ultimates from a truncated triangle and compare them with actuals.
-
-    The model is fitted on the triangle truncated at ``cutoff_year``.  The
-    actual outcome is the latest cumulative paid loss observed in the full
-    triangle (with incurred as fallback).  Positive errors mean that the model
-    over-estimated the ultimate (over-reserving); negative errors mean that it
-    under-estimated it (under-reserving).
-    """
-
-    cutoff_year = int(cutoff_year)
-    valuation_year = portfolio.valuation_year()
-    if cutoff_year >= valuation_year:
-        raise ValueError(f"cutoff_year must be before the valuation year {valuation_year}")
-
-    truncated = truncate_portfolio(portfolio, cutoff_year)
-    predicted = estimate_ultimates(truncated, method="chainladder", fallback=fallback)
-    actual = estimate_ultimates(portfolio, method="paid", fallback="incurred")
-    factors = factor_table(truncated.triangle("paid"))
-
-    rows: list[dict[str, object]] = []
-    for origin in predicted.index:
-        if origin not in actual.index:
-            continue
-        pred = predicted.loc[origin]
-        act = actual.loc[origin]
-        actual_value = float(act["ultimate"])
-        predicted_value = float(pred["ultimate"])
-        error = predicted_value - actual_value
-        relative = error / actual_value if actual_value != 0 else np.nan
-        rows.append(
-            {
-                "origin_year": int(origin),
-                "predicted_ultimate": predicted_value,
-                "actual_ultimate": actual_value,
-                "error": float(error),
-                "relative_error": float(relative) if np.isfinite(relative) else np.nan,
-                "predicted_method": pred["method"],
-                "latest_paid_at_cutoff": float(pred["latest_paid"]) if pd.notna(pred["latest_paid"]) else np.nan,
-                "latest_paid_lag_at_cutoff": pred["latest_paid_lag"],
-            }
-        )
-
-    table = pd.DataFrame(rows).set_index("origin_year")
-    finite = table.dropna(subset=["relative_error"])
-    total_predicted = float(table["predicted_ultimate"].sum())
-    total_actual = float(table["actual_ultimate"].sum())
-    return {
-        "cutoff_year": cutoff_year,
-        "valuation_year": valuation_year,
-        "table": table,
-        "factors": factors,
-        "n_origins": int(len(table)),
-        "total_predicted": total_predicted,
-        "total_actual": total_actual,
-        "aggregate_error": total_predicted - total_actual,
-        "aggregate_relative_error": (total_predicted - total_actual) / total_actual if total_actual else np.nan,
-        "mean_absolute_relative_error": float(finite["relative_error"].abs().mean()) if not finite.empty else np.nan,
-        "median_relative_error": float(finite["relative_error"].median()) if not finite.empty else np.nan,
-        "under_reserved_years": int((table["error"] < 0).sum()),
-        "over_reserved_years": int((table["error"] > 0).sum()),
-        "fallback_years": int((~table["predicted_method"].isin(["chainladder"])).sum()),
-    }

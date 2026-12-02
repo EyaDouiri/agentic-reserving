@@ -115,8 +115,12 @@
   };
 
   const CATEGORY_LABELS = {
+    data_quality: 'Données',
     accident_year: 'Année de survenance',
+    premium: 'Primes',
+    loss_ratio: 'Sinistralité',
     development: 'Développement',
+    method: 'Méthode',
     market: 'Marché',
     trend: 'Tendance',
     expense: 'Frais',
@@ -125,12 +129,15 @@
   };
 
   const TOOL_LABELS = {
-    get_kpis: 'KPI du portefeuille',
+    get_kpis: 'Constat : KPI et S/P',
+    data_quality: 'Contrôle des données',
     drill_down: 'Décomposition',
+    trend_analysis: 'Primes vs sinistralité',
     compare_to_market: 'Comparaison marché',
     compare_periods: 'Comparaison de périodes',
     development_analysis: 'Analyse du développement',
-    run_backtest: 'Backtest chain-ladder',
+    method_sensitivity: 'Sensibilité aux méthodes',
+    run_backtest: 'Backtest des méthodes',
   };
 
   const MARKET_LABELS = {
@@ -158,7 +165,56 @@
     catalogView: { search: '', lob: '', negative: false },
     evalOpen: new Set(),
     lastTraceCount: -1,
+    mode: 'dashboard',
   };
+
+  const HYPOTHESIS_STATUS = {
+    confirmee: { label: 'Confirmée', cls: 'is-confirmed' },
+    ecartee: { label: 'Écartée', cls: 'is-rejected' },
+    indeterminee: { label: 'Indéterminée', cls: 'is-open' },
+  };
+
+  const CACHE_LABELS = { memory: 'lu en mémoire', disk: 'lu sur disque', computed: 'calculé' };
+
+  function currentExpenseRatio() {
+    const value = Number($('#expenseRatio')?.value);
+    return Number.isFinite(value) && value >= 0 && value <= 100 ? value / 100 : 0.25;
+  }
+
+  function announceSelection() {
+    if (!state.selection) return;
+    document.dispatchEvent(new CustomEvent('portfolio:selected', {
+      detail: { row: state.selection, expenseRatio: currentExpenseRatio() },
+    }));
+  }
+
+  function setMode(mode) {
+    state.mode = mode === 'agent' ? 'agent' : 'dashboard';
+    $$('.mode-btn').forEach((button) => {
+      const active = button.dataset.mode === state.mode;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-selected', String(active));
+    });
+    const dashboard = $('#dashboardCard');
+    if (dashboard) dashboard.hidden = !state.selection || state.mode !== 'dashboard';
+    if (state.mode === 'dashboard') announceSelection();
+    renderRun();
+  }
+
+  function renderHypotheses(final, turnIndex) {
+    const items = final?.hypotheses || [];
+    if (!items.length) return '';
+    const order = { confirmee: 0, indeterminee: 1, ecartee: 2 };
+    return `<div class="chat-hypotheses"><strong>Hypothèses examinées</strong><ul>${[...items]
+      .sort((a, b) => (order[a.statut] ?? 3) - (order[b.statut] ?? 3))
+      .map((item) => {
+        const status = HYPOTHESIS_STATUS[item.statut] || { label: item.statut, cls: '' };
+        const chips = (item.evidence_ids || []).map((id) => (
+          `<button type="button" class="evidence-chip" data-chat-evidence="${escapeHtml(id)}" data-turn-index="${turnIndex}">${escapeHtml(id)}</button>`
+        )).join('');
+        return `<li class="${status.cls}"><span class="hyp-status">${escapeHtml(status.label)}</span><div><b>${escapeHtml(item.hypothese)}</b>${item.justification ? `<p>${escapeHtml(item.justification)}</p>` : ''}</div><div class="chat-citations">${chips}</div></li>`;
+      }).join('')}</ul></div>`;
+  }
 
   function toast(message, type = '') {
     const node = $('#toast');
@@ -250,7 +306,7 @@
     $$('.nav-link').forEach((link) => {
       link.classList.toggle('is-active', link.dataset.viewLink === name);
     });
-    if (updateHash && window.location.hash !== `#/${name}`) {
+    if (updateHash && viewFromHash() !== name) {
       window.location.hash = `#/${name}`;
     }
     if (name === 'portfolios') renderPortfolioTable();
@@ -259,8 +315,29 @@
   }
 
   function viewFromHash() {
-    const hash = (window.location.hash || '').replace(/^#\//, '');
+    const hash = (window.location.hash || '').replace(/^#\//, '').split('?')[0];
     return ['investigation', 'portfolios', 'evaluation', 'methode'].includes(hash) ? hash : 'investigation';
+  }
+
+  // Shareable links: #/investigation?p=Insurer|lob&mode=agent&q=question&run=1&client=heuristic
+  function applyDeepLink() {
+    const query = (window.location.hash || '').split('?')[1];
+    if (!query) return;
+    const params = new URLSearchParams(query);
+    const target = params.get('p');
+    if (!target) return;
+    const [insurer, lob] = target.split('|');
+    const row = findCatalogRow(insurer, lob);
+    if (!row) {
+      toast('Portefeuille du lien introuvable.', 'error');
+      return;
+    }
+    selectPortfolio(row, { mode: params.get('mode') === 'agent' ? 'agent' : 'dashboard', view: false });
+    const question = params.get('q');
+    if (question) $('#chatQuestion').value = question;
+    const client = params.get('client');
+    if (client && $('#clientSelect')) $('#clientSelect').value = client;
+    if (params.get('run') === '1' && question) runInvestigation();
   }
 
   /* ------------------------------------------------------------------ */
@@ -301,6 +378,7 @@
       }
       updateLobSelects();
       updateLlmAvailability();
+      renderMethodRegistry();
       if (first) {
         renderQuickPicks();
         renderDemoRow();
@@ -473,9 +551,10 @@
     const container = $('#demoRow');
     if (!container) return;
     const picks = [
-      ['State Farm Mut Grp', 'ppauto', 'Pression des frais'],
-      ['Physicians Recip Insurers', 'medmal', 'Loss ratio élevé'],
-      ['Camico Mut Ins Co', 'othliab', 'Développement tardif'],
+      ['State Farm Mut Grp', 'ppauto', 'Perte liée aux frais'],
+      ['Physicians Recip Insurers', 'medmal', 'Sinistralité en hausse'],
+      ['Otsego Mut Fire Ins Co', 'othliab', 'Mali de liquidation'],
+      ['Baltica-Skandinavia Rein Co Of Amer', 'othliab', 'S/P négatif'],
     ];
     container.innerHTML = picks.map(([insurer, lob, label]) => {
       const row = findCatalogRow(insurer, lob);
@@ -501,9 +580,10 @@
     stopPolling();
     $('#emptyState').hidden = true;
     $('#selectionCard').hidden = false;
+    $('#modeSwitch').hidden = false;
     renderSelection();
     renderPortfolioList();
-    renderRun();
+    setMode(options.mode || (samePortfolio && state.turns.length ? state.mode : 'dashboard'));
     if (options.view !== false && state.view !== 'investigation') setView('investigation');
     if (options.scroll) {
       $('#workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -537,7 +617,7 @@
           <div class="metric"><label>Primes acquises</label><strong>${fmt.amount(row.total_premium)}</strong><small>k USD</small></div>
           <div class="metric"><label>Ultimes estimés</label><strong>${ultimate}</strong><small>k USD</small></div>
           <div class="metric"><label>Loss ratio</label><strong>${fmt.ratio(row.loss_ratio)}</strong><small>ultimes / primes</small></div>
-          <div class="metric"><label>Combined ratio</label><strong>${fmt.ratio(row.combined_ratio)}</strong><small>frais 25 % inclus</small></div>
+          <div class="metric"><label>Combined ratio</label><strong>${fmt.ratio(row.combined_ratio)}</strong><small>catalogue, frais 25 %</small></div>
         </div>
         <div class="selection-settings">
           <div class="field">
@@ -609,7 +689,7 @@
           client,
           expense_ratio: expense,
           max_iterations: iterations,
-          timeout_seconds: 180,
+          timeout_seconds: client === 'llm' ? 420 : 120,
           question,
           history,
         }),
@@ -657,6 +737,10 @@
             if (turn) turn.evidence = state.evidence;
           }
           renderRun();
+          // Show the new answer from its first line, not from its end.
+          const panel = $('#tab-trace');
+          const latest = $$('.chat-turn', panel).pop();
+          if (panel && latest) panel.scrollTop = latest.offsetTop - panel.offsetTop;
           return;
         }
         pollJob(jobId);
@@ -689,7 +773,7 @@
       card.hidden = true;
       return;
     }
-    card.hidden = false;
+    card.hidden = state.mode !== 'agent';
     const running = Boolean(job && (job.status === 'running' || job.status === 'queued' || options.pending));
     const failed = Boolean(job && job.status === 'failed');
     const done = Boolean(job && job.status === 'done');
@@ -714,7 +798,9 @@
       const evidenceCount = job.evidence_ids?.length || state.evidence.length || 0;
       const clientLabel = job.client === 'heuristic_fallback'
         ? 'Mode local · secours après indisponibilité LLM'
-        : job.client === 'llm' ? (state.meta?.llm?.provider || 'LLM') : 'Règles locales';
+        : job.client === 'llm'
+          ? `${state.meta?.llm?.provider || 'LLM'} · ${(job.model || state.meta?.llm?.model || '').split('/').pop()}${job.model_switches?.length ? ' (modèle de repli)' : ''}`
+          : 'Règles locales';
       meta.innerHTML = `
         <span>${icon('activity')} <b>${running ? 'En cours' : failed ? 'Échec' : 'Terminé'}</b></span>
         <span>${icon('layers')} ${escapeHtml(clientLabel)}</span>
@@ -775,10 +861,13 @@
         <div class="chat-welcome">
           <p class="section-kicker">Analyse de portefeuille</p>
           <h3>Que souhaitez-vous examiner ?</h3>
-          <p>Posez une question. L’analyste vérifie les chiffres avec les outils actuariels et indique les sources utilisées.</p>
+          <p>L’analyste lit les résultats déjà calculés par le moteur, teste des hypothèses concurrentes et cite la preuve de chaque chiffre. Il ne refait pas le calcul.</p>
           <div class="chat-suggestions">
-            <button type="button" data-suggestion="Quelles années expliquent le plus le résultat technique ?">Années contributrices</button>
-            <button type="button" data-suggestion="Le développement tardif des sinistres joue-t-il un rôle ?">Développement des sinistres</button>
+            <button type="button" data-suggestion="Pourquoi le résultat technique est-il négatif ?">Résultat technique négatif</button>
+            <button type="button" data-suggestion="Le S/P est négatif : pourquoi ?">S/P négatif ou incohérent</button>
+            <button type="button" data-suggestion="Les primes ont-elles baissé ou les sinistres ont-ils augmenté ?">Primes ou sinistralité ?</button>
+            <button type="button" data-suggestion="La méthode chain-ladder est-elle fiable sur ce portefeuille ?">Fiabilité de la méthode</button>
+            <button type="button" data-suggestion="Les provisions sont-elles suffisantes et avec quelle incertitude ?">Provisions et incertitude</button>
             <button type="button" data-suggestion="Comment ce portefeuille se situe-t-il par rapport au marché ?">Comparaison au marché</button>
           </div>
         </div>`;
@@ -790,28 +879,43 @@
       const sources = turn.evidence || [];
       const toolEntries = (job.entries || []).filter((entry) => entry.kind === 'tool');
       const observations = (job.entries || []).filter((entry) => entry.kind === 'observation');
+      const reasoning = (job.entries || []).filter((entry) => entry.kind === 'reasoning');
       const sourceCount = Math.max(sources.length, job.evidence_ids?.length || 0);
-      const steps = toolEntries.map((entry, stepIndex) => {
-        const observation = observations.find((item) => item.step === entry.step && item.tool === entry.tool);
-        const source = sources.find((item) => item.evidence_id === entry.evidence_id);
-        const evidenceButton = entry.evidence_id
-          ? `<button type="button" class="evidence-chip" data-chat-evidence="${escapeHtml(entry.evidence_id)}" data-turn-index="${index}">${escapeHtml(entry.evidence_id)}</button>`
+      let stepCounter = 0;
+      const steps = [...new Set([...reasoning, ...toolEntries].map((entry) => entry.step))].sort((a, b) => a - b).map((stepNumber) => {
+        const note = reasoning.find((entry) => entry.step === stepNumber);
+        const calls = toolEntries.filter((entry) => entry.step === stepNumber);
+        const cards = calls.map((entry) => {
+          stepCounter += 1;
+          const observation = observations.find((item) => item.step === entry.step && item.tool === entry.tool && item.evidence_id === entry.evidence_id);
+          const source = sources.find((item) => item.evidence_id === entry.evidence_id);
+          const evidenceButton = entry.evidence_id
+            ? `<button type="button" class="evidence-chip" data-chat-evidence="${escapeHtml(entry.evidence_id)}" data-turn-index="${index}">${escapeHtml(entry.evidence_id)}</button>`
+            : '';
+          const cache = source?.source
+            ? `<span class="cache-badge" title="Résultat du run ${escapeHtml(source.source.run_id)}">${escapeHtml(CACHE_LABELS[source.source.cache] || source.source.cache)}</span>`
+            : '';
+          const rawData = source
+            ? `<details class="chat-raw-data"><summary>Consulter les données retournées</summary><pre class="json-block">${escapeHtml(prettyJson({ arguments: source.arguments, data: source.data, source: source.source, error: source.error }))}</pre></details>`
+            : '';
+          return `
+            <article class="chat-step" id="chat-step-${index}-${stepCounter}">
+              <div class="chat-step-head">
+                <span class="chat-step-number">${fmt.int(stepCounter)}</span>
+                <strong>${escapeHtml(TOOL_LABELS[entry.tool] || entry.tool || 'Vérification')}</strong>
+                <span class="tool-status ${entry.ok !== false ? 'ok' : 'ko'}">${entry.ok !== false ? 'Effectuée' : 'À vérifier'}</span>
+                ${cache}
+                ${evidenceButton}
+              </div>
+              ${entry.content ? `<p class="chat-question">${escapeHtml(entry.content)}</p>` : ''}
+              <p>${escapeHtml(entry.summary || observation?.content || 'Sortie enregistrée.')}</p>
+              ${rawData}
+            </article>`;
+        }).join('');
+        const noteHtml = note && !/^Les hypothèses pertinentes/.test(note.content || '')
+          ? `<p class="chat-reasoning">${escapeHtml(note.content)}</p>`
           : '';
-        const rawData = source
-          ? `<details class="chat-raw-data"><summary>Consulter les données retournées</summary><pre class="json-block">${escapeHtml(prettyJson({ arguments: source.arguments, data: source.data, error: source.error }))}</pre></details>`
-          : '';
-        return `
-          <article class="chat-step" id="chat-step-${index}-${stepIndex}">
-            <div class="chat-step-head">
-              <span class="chat-step-number">${fmt.int(stepIndex + 1)}</span>
-              <strong>${escapeHtml(TOOL_LABELS[entry.tool] || entry.tool || 'Vérification')}</strong>
-              <span class="tool-status ${entry.ok !== false ? 'ok' : 'ko'}">${entry.ok !== false ? 'Effectuée' : 'À vérifier'}</span>
-              ${evidenceButton}
-            </div>
-            <p>${escapeHtml(entry.summary || observation?.content || 'Sortie enregistrée.')}</p>
-            ${observation && observation.content !== entry.summary ? `<p class="chat-observation">${escapeHtml(observation.content)}</p>` : ''}
-            ${rawData}
-          </article>`;
+        return noteHtml + cards;
       }).join('');
       const detailsId = `chat-work-${index}`;
       const work = `
@@ -831,6 +935,10 @@
           )).join('')}</div>
         </li>`).join('');
       const limits = (final?.limites || []).map((limit) => `<li>${escapeHtml(limit)}</li>`).join('');
+      const nextSteps = (final?.prochaines_etapes || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+      const partial = final && final.explication_suffisante === false
+        ? '<p class="chat-fallback-note">Explication partielle : les preuves disponibles ne suffisent pas à trancher la cause.</p>'
+        : '';
       const verification = job.verification
         ? `<span class="chat-check">${Math.round(Number(job.verification.source_ratio || 0) * 100)} % des nombres vérifiés</span>`
         : '';
@@ -839,7 +947,10 @@
         : final
           ? `<p class="chat-answer">${escapeHtml(final.conclusion || '')}</p>
              ${job.client === 'heuristic_fallback' ? `<p class="chat-fallback-note">${escapeHtml(job.trace?.fallback_notice || 'Réponse produite en mode local après une indisponibilité du fournisseur LLM.')}</p>` : ''}
-             ${causeList ? `<div class="chat-findings"><strong>Éléments retenus</strong><ul>${causeList}</ul></div>` : ''}
+             ${partial}
+             ${renderHypotheses(final, index)}
+             ${!final.hypotheses?.length && causeList ? `<div class="chat-findings"><strong>Éléments retenus</strong><ul>${causeList}</ul></div>` : ''}
+             ${nextSteps ? `<div class="chat-limits chat-next"><strong>Pour aller plus loin</strong><ul>${nextSteps}</ul></div>` : ''}
              ${limits ? `<div class="chat-limits"><strong>À garder en tête</strong><ul>${limits}</ul></div>` : ''}
              <div class="chat-answer-meta">${verification}<span>${fmt.int(sources.length)} source${sources.length > 1 ? 's' : ''} consultée${sources.length > 1 ? 's' : ''}</span></div>`
           : `<div class="chat-failure"><strong>Je n’ai pas pu conclure.</strong><p>${escapeHtml(job.error || 'Aucune conclusion vérifiée n’a été produite.')}</p>${job.entries?.length ? '<p>Les vérifications effectuées restent disponibles ci-dessous.</p>' : ''}</div>`;
@@ -927,6 +1038,9 @@
         </div>
         <div class="cause-evidence">${(cause.evidence_ids || []).map((id) => `<button class="evidence-chip" data-evidence="${escapeHtml(id)}">${escapeHtml(id)}</button>`).join('')}</div>
       </div>`).join('');
+    if (final.hypotheses?.length) {
+      conclusions.push(`<div class="conclusion-section"><div class="section-head"><h3>Hypothèses examinées</h3><span>${final.hypotheses.length} pistes testées</span></div>${renderHypotheses(final, 0).replace('<strong>Hypothèses examinées</strong>', '')}</div>`);
+    }
     conclusions.push(`<div class="conclusion-section"><div class="section-head"><h3>Causes identifiées</h3><span>${(final.causes || []).length} catégorie${(final.causes || []).length > 1 ? 's' : ''}</span></div><div class="cause-list">${causes || '<div class="limit-item">Aucune cause détaillée.</div>'}</div></div>`);
 
     const figures = (final.chiffres_cles || []).map((figure) => `
@@ -982,8 +1096,12 @@
 
   function categoryIcon(category) {
     return {
+      data_quality: 'alert',
       accident_year: 'chart',
+      premium: 'database',
+      loss_ratio: 'chart',
       development: 'activity',
+      method: 'layers',
       market: 'target',
       trend: 'activity',
       expense: 'sliders',
@@ -1223,6 +1341,21 @@
     }
     const client = $('#evalClient');
     if (client) client.textContent = data.client || '—';
+    const bannerTitle = $('#evalBannerTitle');
+    if (bannerTitle) {
+      bannerTitle.textContent = data.client === 'llm'
+        ? 'Run de référence : modèle de langage via l’API configurée'
+        : 'Run de référence : analyste déterministe (sans modèle de langage)';
+    }
+    if (cards && data.available && summary.n_scenarios) {
+      cards.insertAdjacentHTML('beforeend', `
+        <div class="eval-stat">
+          <div class="eval-stat-label">Scénarios de questions</div>
+          <div class="eval-stat-value">${escapeHtml(`${summary.scenarios_passed ?? 0}/${summary.n_scenarios}`)}</div>
+          <div class="eval-stat-sub">routage, contrôles, verdicts</div>
+        </div>`);
+    }
+    renderScenarios();
     const generated = $('#evalGenerated');
     if (generated) generated.textContent = data.generated_at ? `Généré le ${formatDate(data.generated_at)}` : '';
     renderEvalTable();
@@ -1285,6 +1418,32 @@
           <td><button class="detail-toggle" data-eval-index="${index}" aria-expanded="${open}">${open ? '−' : '+'}</button></td>
         </tr>${detail}`;
     }).join('');
+  }
+
+  function renderScenarios() {
+    const body = $('#scenarioTableBody');
+    if (!body) return;
+    const rows = state.eval?.scenarios || [];
+    $('#scenarioCount').textContent = rows.length ? `${rows.filter((row) => row.passed).length}/${rows.length} réussis` : '';
+    body.innerHTML = rows.length
+      ? rows.map((row) => `
+        <tr>
+          <td><code>${escapeHtml(row.id)}</code></td>
+          <td class="insurer-cell">${escapeHtml(row.insurer)} <span class="cell-badge">${escapeHtml(row.lob)}</span></td>
+          <td>${escapeHtml(row.question)}</td>
+          <td class="tools-cell">${(row.tools || []).map((tool) => `<span class="cell-badge">${escapeHtml(tool)}</span>`).join(' ')}</td>
+          <td>${mark(row.checks?.routed)}</td>
+          <td>${mark(row.checks?.verdicts)}</td>
+          <td>${mark(row.checks?.sourced)}</td>
+        </tr>`).join('')
+      : `<tr><td colspan="7"><div class="loading-row">Aucun scénario évalué.</div></td></tr>`;
+  }
+
+  function renderMethodRegistry() {
+    const list = $('#methodRegistry');
+    const methods = state.meta?.methods || [];
+    if (!list || !methods.length) return;
+    list.innerHTML = methods.map((spec) => `<li><code>${escapeHtml(spec.name)}</code> ${escapeHtml(spec.label)}${spec.builtin ? '' : ' <span class="pill pill-blue">plugin</span>'}</li>`).join('');
   }
 
   function mark(value) {
@@ -1436,6 +1595,30 @@
       $('#chatQuestion')?.focus();
     });
 
+    $$('.mode-btn').forEach((button) => {
+      button.addEventListener('click', () => setMode(button.dataset.mode));
+    });
+
+    // The expense ratio is an assumption: changing it re-reads (or computes
+    // once) the matching stored run for the dashboard.
+    let expenseTimer = null;
+    document.addEventListener('input', (event) => {
+      if (event.target?.id !== 'expenseRatio') return;
+      clearTimeout(expenseTimer);
+      expenseTimer = setTimeout(() => { if (state.mode === 'dashboard') announceSelection(); }, 400);
+    });
+
+    document.addEventListener('agent:ask', (event) => {
+      if (!state.selection) return;
+      setMode('agent');
+      const field = $('#chatQuestion');
+      if (field) {
+        field.value = event.detail?.question || '';
+        field.focus();
+      }
+      $('#runCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
     window.addEventListener('hashchange', () => setView(viewFromHash(), false));
   }
 
@@ -1444,6 +1627,8 @@
     setView(viewFromHash(), false);
     setApiStatus(false);
     await Promise.allSettled([loadMeta(), loadCatalog(), loadEvaluation()]);
+    if (!state.catalog.length) await loadCatalog(true);
+    applyDeepLink();
     scheduleMetaPoll();
   }
 

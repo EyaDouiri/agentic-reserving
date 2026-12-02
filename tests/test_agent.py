@@ -248,9 +248,14 @@ def test_offline_heuristic_completes_the_full_loop():
     assert run.final is not None, run.error
     assert run.stop_reason == "sufficient"
     assert run.iterations <= 8
-    assert len(run.final["causes"]) >= 2
-    cited = {evidence_id for cause in run.final["causes"] for evidence_id in cause["evidence_ids"]}
-    assert len(cited) >= 2
+    assert run.final["causes"]
+    assert len(run.final["hypotheses"]) >= 6
+    cited = {evidence_id for item in run.final["hypotheses"] for evidence_id in item["evidence_ids"]}
+    assert len(cited) >= 5
+    assert run.verification["sourced"] is True
+    kinds = [entry["kind"] for entry in run.trace["entries"]]
+    assert "reasoning" in kinds
+    assert all(entry["content"] for entry in run.trace["entries"] if entry["kind"] == "tool")
 
 
 def test_agent_callbacks_receive_entries_and_tool_results():

@@ -10,3 +10,4 @@ eval/outputs/
 .env
 .env.*
 !.env.example
+.claude/

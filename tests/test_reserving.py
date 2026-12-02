@@ -4,7 +4,6 @@ import pytest
 from src.data import select_portfolio
 from src.engine.reserving import (
     age_to_age_factors,
-    backtest,
     development_analysis,
     estimate_ultimates,
     factor_table,
@@ -89,23 +88,3 @@ def test_truncate_portfolio_keeps_only_observed_calendar_years(state_farm_ppauto
     assert truncated.origins.max() == 1995
     assert np.isnan(truncated.triangle("paid").loc[1995, 24])
     assert truncated.triangle("paid").loc[1994, 24] == pytest.approx(7_590_944.0)
-
-
-def test_backtest_compares_prediction_with_actual(state_farm_ppauto):
-    result = backtest(state_farm_ppauto, 1995)
-    assert result["n_origins"] == 8
-    assert result["cutoff_year"] == 1995
-    assert result["total_predicted"] > 0
-    assert result["total_actual"] > 0
-    assert result["aggregate_error"] == pytest.approx(4_532_701.11, rel=1e-5)
-    assert result["mean_absolute_relative_error"] == pytest.approx(0.063193, rel=1e-4)
-    assert result["under_reserved_years"] == 2
-    assert result["over_reserved_years"] == 6
-    table = result["table"]
-    assert table.loc[1988, "predicted_method"] == "chainladder"
-    assert table.loc[1988, "relative_error"] == pytest.approx(-0.004138, rel=1e-4)
-
-
-def test_backtest_rejects_cutoff_at_or_after_valuation(state_farm_ppauto):
-    with pytest.raises(ValueError):
-        backtest(state_farm_ppauto, 1997)

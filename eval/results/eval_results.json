@@ -1,6 +1,6 @@
 {
   "client": "heuristic",
-  "generated_at": "2026-12-01T13:26:26Z",
+  "generated_at": "2026-12-02T09:01:39Z",
   "config": {
     "max_iterations": 8,
     "expense_ratio": 0.25
@@ -15,9 +15,11 @@
     "mean_dimensions_correct": 3.0,
     "verifier_sourced": 10,
     "mean_source_ratio": 1.0,
-    "mean_iterations": 7.5,
-    "mean_elapsed_seconds": 0.33,
-    "unsourced_numbers": 0
+    "mean_iterations": 4.8,
+    "mean_elapsed_seconds": 0.11,
+    "unsourced_numbers": 0,
+    "scenarios_passed": 8,
+    "n_scenarios": 8
   },
   "rows": [
     {
@@ -58,54 +60,93 @@
         "source_ratio": 1.0,
         "fully_correct": true
       },
-      "iterations": 8,
+      "iterations": 4,
       "stop_reason": "sufficient",
       "error": null,
-      "elapsed_seconds": 0.41,
+      "elapsed_seconds": 0.09,
       "final": {
-        "conclusion": "Le résultat technique est négatif (-4143809.36 k USD) pour des primes acquises de 117655840.00 k USD. La contribution la plus négative vient de l'année 1989 (-1146173.76 k USD). Le diagnostic de développement est no_major_development_issue, et l'hypothèse de frais de 0.2500 reste explicite.",
-        "causes": [
+        "conclusion": "Le résultat technique est négatif (-4 143 809 k$ pour 117 655 840 k$ de primes) parce que le S/P ultime (78,5 %) dépasse le S/P d'équilibre (75,0 %, avec 25 % de frais). Les sinistres seuls ne dépassent pas les primes : c'est l'hypothèse de frais de 25 % qui fait basculer le résultat. Il redeviendrait positif avec des frais inférieurs à 21,5 % des primes ; la conclusion dépend donc d'un paramètre que la base n'observe pas.\n\nCe n'est pas un problème de primes : elles ont augmenté de 91,1 % sur 1988-1997. Ce n'est pas une dérive récente : le S/P recule de 87,3 % à 73,3 % sur 1988-1997, mais 7 années sur 10 restent au-dessus de l'équilibre. Le niveau de sinistralité est structurellement trop élevé pour le tarif. La perte est diffuse et non accidentelle : 7 années négatives sur 10 ; les deux plus lourdes (1989 et 1990) n'en portent que 44 %.\n\nCe n'est pas une dérive des provisions : le facteur de développement tardif est de 0,98. Ce n'est pas un artefact de calcul : le résultat reste négatif avec les 5 méthodes testées (entre -5 121 802 k$ et -1 793 251 k$) et représente 7,5 écarts-types de Mack. Face au marché, le portefeuille est en ligne avec ses pairs (S/P de 78,5 %, entre les quartiles ; médiane 77,2 %, Q1 67,8 %, Q3 84,5 %, 117 pairs) : le déficit reflète aussi les conditions de la branche.\n\nLes données sont propres : aucune anomalie dans les primes ni dans les triangles.",
+        "hypotheses": [
           {
-            "description": "L'année de survenance 1989 concentre la contribution la plus négative au résultat technique (-1146173.76 k USD), suivie de 1990 (-1049253.87 k USD).",
+            "hypothese": "Le ratio est faussé par des anomalies de données",
+            "statut": "ecartee",
+            "justification": "Aucune anomalie dans les primes et les triangles.",
             "evidence_ids": [
               "EV-0002"
-            ],
-            "category": "accident_year"
+            ]
           },
           {
-            "description": "Le développement tardif n'est pas défavorable: facteur tardif pondéré 0.9824; le diagnostic est no_major_development_issue avec un loss ratio initial de 0.8367.",
+            "hypothese": "Les sinistres dépassent à eux seuls les primes",
+            "statut": "ecartee",
+            "justification": "S/P ultime 78,5 %, sous les primes.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Le déficit tient à l'hypothèse de frais",
+            "statut": "confirmee",
+            "justification": "S/P 78,5 % entre l'équilibre (75,0 %) et l'unité ; positif si les frais tombent sous 21,5 %.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Une baisse des primes explique la dégradation",
+            "statut": "ecartee",
+            "justification": "Primes +91,1 % sur 1988-1997.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La sinistralité s'est dégradée dans le temps",
+            "statut": "ecartee",
+            "justification": "S/P de 87,3 % à 73,3 % ; 7 années sur 10 au-dessus de l'équilibre.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La perte est concentrée sur quelques années de survenance",
+            "statut": "ecartee",
+            "justification": "7 années négatives sur 10 ; les deux plus lourdes (1989 et 1990) n'en portent que 44 %.",
             "evidence_ids": [
               "EV-0003"
-            ],
-            "category": "development"
+            ]
           },
           {
-            "description": "Le loss ratio (0.7852) est inférieur à 1, mais le combined ratio (1.0352) dépasse 1 sous l'hypothèse de frais 0.2500.",
+            "hypothese": "Les provisions initiales étaient insuffisantes (mali de liquidation)",
+            "statut": "ecartee",
+            "justification": "Facteur tardif 0,98, sans dérive.",
+            "evidence_ids": [
+              "EV-0005"
+            ]
+          },
+          {
+            "hypothese": "Le déficit est un artefact de la méthode de projection",
+            "statut": "ecartee",
+            "justification": "Même signe pour les 5 méthodes (résultat entre -5 121 802 k$ et -1 793 251 k$) et représente 7,5 écarts-types de Mack.",
+            "evidence_ids": [
+              "EV-0006"
+            ]
+          },
+          {
+            "hypothese": "Le portefeuille est structurellement plus sinistré que ses pairs",
+            "statut": "ecartee",
+            "justification": "S/P 78,5 %, entre les quartiles, en ligne avec les pairs (médiane 77,2 %, Q1 67,8 %, Q3 84,5 %, 117 pairs).",
+            "evidence_ids": [
+              "EV-0007"
+            ]
+          }
+        ],
+        "causes": [
+          {
+            "description": "S/P 78,5 % entre l'équilibre (75,0 %) et l'unité ; positif si les frais tombent sous 21,5 %.",
             "evidence_ids": [
               "EV-0001"
             ],
             "category": "expense"
-          },
-          {
-            "description": "Le loss ratio (0.7852) est en ligne avec la médiane de la branche (0.7716), avec des quartiles 0.6778 et 0.8454 sur 117 pairs.",
-            "evidence_ids": [
-              "EV-0004"
-            ],
-            "category": "market"
-          },
-          {
-            "description": "Entre 1988 et 1997, le loss ratio varie de -0.1401 (better).",
-            "evidence_ids": [
-              "EV-0006"
-            ],
-            "category": "trend"
-          },
-          {
-            "description": "Le backtest au cutoff 1995 indique 2 années sous-provisionnées et 6 sur-provisionnées (écart agrégé 0.0667).",
-            "evidence_ids": [
-              "EV-0007"
-            ],
-            "category": "backtest"
           }
         ],
         "chiffres_cles": [
@@ -116,8 +157,14 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Loss ratio",
+            "label": "S/P ultime",
             "value": 0.7852,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "S/P d'équilibre",
+            "value": 0.75,
             "unit": "ratio",
             "evidence_id": "EV-0001"
           },
@@ -128,41 +175,66 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Contribution résultat 1989",
+            "label": "Contribution 1989",
             "value": -1146173.76,
             "unit": "k USD",
-            "evidence_id": "EV-0002"
-          },
-          {
-            "label": "Facteur de développement tardif",
-            "value": 0.9824,
-            "unit": "ratio",
             "evidence_id": "EV-0003"
           },
           {
-            "label": "Médiane loss ratio de la branche",
+            "label": "Effet primes 1996->1989",
+            "value": -204225.34,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Effet sinistralité 1996->1989",
+            "value": -1449574.98,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Résultat minimum selon les méthodes",
+            "value": -5121802.27,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Résultat maximum selon les méthodes",
+            "value": -1793251.06,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Écart-type de Mack des provisions",
+            "value": 550736.26,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Médiane S/P de la branche",
             "value": 0.7716,
             "unit": "ratio",
-            "evidence_id": "EV-0004"
+            "evidence_id": "EV-0007"
           }
         ],
         "limites": [
-          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
-          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
-          "La base ne contient ni sinistres individuels ni données de marché externes.",
-          "Backtest au cutoff 1995: 2 années sous-provisionnées et 6 sur-provisionnées (écart agrégé 0.0667)."
+          "Le taux de frais de 25 % est une hypothèse : la base ne contient pas de frais.",
+          "Base agrégée : ni fréquence, ni coût moyen, ni exposition, ni sinistres graves ; une hausse du S/P ne peut pas être attribuée plus finement.",
+          "Les ultimes sont des projections sans facteur de queue ; les triangles de faible volume donnent des facteurs instables."
+        ],
+        "prochaines_etapes": [
+          "Remplacer le taux de frais hypothétique par les frais réels du portefeuille."
         ],
         "explication_suffisante": true
       },
       "verification": {
         "sourced": true,
         "source_ratio": 1.0,
-        "total_numbers": 34,
-        "sourced_numbers": 34,
+        "total_numbers": 40,
+        "sourced_numbers": 40,
         "unsourced_numbers": [],
         "cited_evidence_ids": [
           "EV-0001",
-          "EV-0002",
           "EV-0003",
           "EV-0004",
           "EV-0006",
@@ -212,47 +284,122 @@
         "source_ratio": 1.0,
         "fully_correct": true
       },
-      "iterations": 7,
+      "iterations": 5,
       "stop_reason": "sufficient",
       "error": null,
-      "elapsed_seconds": 0.33,
+      "elapsed_seconds": 0.1,
       "final": {
-        "conclusion": "Le résultat technique est négatif (-830019.74 k USD) pour des primes acquises de 2414413.00 k USD. La contribution la plus négative vient de l'année 1997 (-343870.82 k USD). Le diagnostic de développement est no_major_development_issue, et l'hypothèse de frais de 0.2500 reste explicite.",
-        "causes": [
+        "conclusion": "Le résultat technique est négatif (-830 020 k$ pour 2 414 413 k$ de primes) parce que le S/P ultime (109,4 %) dépasse le S/P d'équilibre (75,0 %, avec 25 % de frais). La charge sinistre dépasse à elle seule les primes : le portefeuille perd de l'argent avant même de payer ses frais.\n\nCe n'est pas un problème de primes : elles ont augmenté de 188,5 % sur 1988-1997. La sinistralité s'est nettement dégradée : le S/P passe de 92,2 % en 1988 à 160,9 % en 1997 ; de la meilleure année (1989) à la pire (1997), l'effet sinistralité vaut -316 977 k$ et l'effet primes -15 931 k$. Les primes n'ont pas suivi la hausse de la charge. La perte est concentrée : 1997 (-343 871 k$) et 1993 (-102 206 k$) portent 54 % des pertes.\n\nCe n'est pas une dérive des provisions : le facteur de développement tardif est de 0,96. Ce n'est pas un artefact de calcul : le résultat reste négatif avec les 5 méthodes testées (entre -830 020 k$ et -322 065 k$) et représente 4,7 écarts-types de Mack. Face au marché, le portefeuille est plus sinistré que ses pairs : S/P de 109,4 %, au-dessus du troisième quartile de la branche (médiane 49,3 %, Q1 34,0 %, Q3 70,8 %, 195 pairs).\n\nLes données sont exploitables, avec des points de vigilance (link_ratio_outlier, incurred_release) qui rendent certains facteurs de développement instables. La projection est fiable sur ce portefeuille : biais historique de -1,2 % pour Chain-ladder payé.",
+        "hypotheses": [
           {
-            "description": "L'année de survenance 1997 concentre la contribution la plus négative au résultat technique (-343870.82 k USD), suivie de 1993 (-102205.56 k USD).",
+            "hypothese": "Le ratio est faussé par des anomalies de données",
+            "statut": "indeterminee",
+            "justification": "Pas d'anomalie critique, mais des avertissements : link_ratio_outlier, incurred_release.",
             "evidence_ids": [
               "EV-0002"
-            ],
-            "category": "accident_year"
+            ]
           },
           {
-            "description": "Le développement tardif n'est pas défavorable: facteur tardif pondéré 0.9633; le diagnostic est no_major_development_issue avec un loss ratio initial de 0.9724.",
+            "hypothese": "Les sinistres dépassent à eux seuls les primes",
+            "statut": "confirmee",
+            "justification": "S/P ultime 109,4 % : la charge excède les primes avant tout frais.",
             "evidence_ids": [
-              "EV-0003"
-            ],
-            "category": "development"
+              "EV-0001"
+            ]
           },
           {
-            "description": "Le loss ratio (1.0938) est moins bon que la médiane de la branche (0.4929), avec des quartiles 0.3402 et 0.7084 sur 195 pairs.",
+            "hypothese": "Le déficit tient à l'hypothèse de frais",
+            "statut": "ecartee",
+            "justification": "Même sans frais, un S/P de 109,4 % rend le résultat négatif.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Une baisse des primes explique la dégradation",
+            "statut": "ecartee",
+            "justification": "Primes +188,5 % sur 1988-1997.",
             "evidence_ids": [
               "EV-0004"
-            ],
-            "category": "market"
+            ]
           },
           {
-            "description": "Entre 1988 et 1997, le loss ratio varie de 0.6870 (worse).",
+            "hypothese": "La sinistralité s'est dégradée dans le temps",
+            "statut": "confirmee",
+            "justification": "S/P de 92,2 % en 1988 à 160,9 % en 1997.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La perte est concentrée sur quelques années de survenance",
+            "statut": "confirmee",
+            "justification": "1997 (-343 871 k$) et 1993 (-102 206 k$) portent 54 % des pertes.",
+            "evidence_ids": [
+              "EV-0003"
+            ]
+          },
+          {
+            "hypothese": "Les provisions initiales étaient insuffisantes (mali de liquidation)",
+            "statut": "ecartee",
+            "justification": "Facteur tardif 0,96, sans dérive.",
             "evidence_ids": [
               "EV-0005"
+            ]
+          },
+          {
+            "hypothese": "Le déficit est un artefact de la méthode de projection",
+            "statut": "ecartee",
+            "justification": "Même signe pour les 5 méthodes (résultat entre -830 020 k$ et -322 065 k$) et représente 4,7 écarts-types de Mack.",
+            "evidence_ids": [
+              "EV-0006"
+            ]
+          },
+          {
+            "hypothese": "Le portefeuille est structurellement plus sinistré que ses pairs",
+            "statut": "confirmee",
+            "justification": "S/P 109,4 %, au-dessus du troisième quartile (médiane 49,3 %, Q1 34,0 %, Q3 70,8 %, 195 pairs).",
+            "evidence_ids": [
+              "EV-0007"
+            ]
+          },
+          {
+            "hypothese": "La projection est biaisée sur ce portefeuille",
+            "statut": "ecartee",
+            "justification": "Biais historique -1,2 % pour Chain-ladder payé.",
+            "evidence_ids": [
+              "EV-0008"
+            ]
+          }
+        ],
+        "causes": [
+          {
+            "description": "S/P ultime 109,4 % : la charge excède les primes avant tout frais.",
+            "evidence_ids": [
+              "EV-0001"
+            ],
+            "category": "loss_ratio"
+          },
+          {
+            "description": "S/P de 92,2 % en 1988 à 160,9 % en 1997.",
+            "evidence_ids": [
+              "EV-0004"
             ],
             "category": "trend"
           },
           {
-            "description": "Le backtest au cutoff 1995 indique 3 années sous-provisionnées et 5 sur-provisionnées (écart agrégé 0.1605).",
+            "description": "1997 (-343 871 k$) et 1993 (-102 206 k$) portent 54 % des pertes.",
             "evidence_ids": [
-              "EV-0006"
+              "EV-0003"
             ],
-            "category": "backtest"
+            "category": "accident_year"
+          },
+          {
+            "description": "S/P 109,4 %, au-dessus du troisième quartile (médiane 49,3 %, Q1 34,0 %, Q3 70,8 %, 195 pairs).",
+            "evidence_ids": [
+              "EV-0007"
+            ],
+            "category": "market"
           }
         ],
         "chiffres_cles": [
@@ -263,8 +410,14 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Loss ratio",
+            "label": "S/P ultime",
             "value": 1.0938,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "S/P d'équilibre",
+            "value": 0.75,
             "unit": "ratio",
             "evidence_id": "EV-0001"
           },
@@ -275,45 +428,80 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Contribution résultat 1997",
+            "label": "Contribution 1997",
             "value": -343870.82,
             "unit": "k USD",
-            "evidence_id": "EV-0002"
-          },
-          {
-            "label": "Facteur de développement tardif",
-            "value": 0.9633,
-            "unit": "ratio",
             "evidence_id": "EV-0003"
           },
           {
-            "label": "Médiane loss ratio de la branche",
+            "label": "Effet primes 1989->1997",
+            "value": -15930.59,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Effet sinistralité 1989->1997",
+            "value": -316976.85,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Résultat minimum selon les méthodes",
+            "value": -830019.74,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Résultat maximum selon les méthodes",
+            "value": -322064.89,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Écart-type de Mack des provisions",
+            "value": 178436.74,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Biais historique de la méthode de référence",
+            "value": -0.0124,
+            "unit": "ratio",
+            "evidence_id": "EV-0008"
+          },
+          {
+            "label": "Médiane S/P de la branche",
             "value": 0.4929,
             "unit": "ratio",
-            "evidence_id": "EV-0004"
+            "evidence_id": "EV-0007"
           }
         ],
         "limites": [
-          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
-          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
-          "La base ne contient ni sinistres individuels ni données de marché externes.",
-          "Backtest au cutoff 1995: 3 années sous-provisionnées et 5 sur-provisionnées (écart agrégé 0.1605)."
+          "Le taux de frais de 25 % est une hypothèse : la base ne contient pas de frais.",
+          "Base agrégée : ni fréquence, ni coût moyen, ni exposition, ni sinistres graves ; une hausse du S/P ne peut pas être attribuée plus finement.",
+          "Les ultimes sont des projections sans facteur de queue ; les triangles de faible volume donnent des facteurs instables."
+        ],
+        "prochaines_etapes": [
+          "Décomposer la charge en fréquence et coût moyen et isoler les sinistres graves (données détaillées non disponibles dans la base agrégée).",
+          "Rechercher les causes de la hausse du S/P : inflation des coûts, changement de mix, sélection, évolution juridique.",
+          "Comparer tarifs, garanties et sélection des risques avec les pairs.",
+          "Examiner les coefficients de développement atypiques signalés et, si besoin, les exclure ou lisser les facteurs avant de retenir la projection."
         ],
         "explication_suffisante": true
       },
       "verification": {
         "sourced": true,
         "source_ratio": 1.0,
-        "total_numbers": 29,
-        "sourced_numbers": 29,
+        "total_numbers": 53,
+        "sourced_numbers": 53,
         "unsourced_numbers": [],
         "cited_evidence_ids": [
           "EV-0001",
-          "EV-0002",
           "EV-0003",
           "EV-0004",
-          "EV-0005",
-          "EV-0006"
+          "EV-0006",
+          "EV-0007",
+          "EV-0008"
         ],
         "invalid_evidence_ids": [],
         "invalid_figures": [],
@@ -359,45 +547,127 @@
         "source_ratio": 1.0,
         "fully_correct": true
       },
-      "iterations": 7,
+      "iterations": 5,
       "stop_reason": "sufficient",
       "error": null,
-      "elapsed_seconds": 0.36,
+      "elapsed_seconds": 0.12,
       "final": {
-        "conclusion": "Le résultat technique est négatif (-520518.38 k USD) pour des primes acquises de 928718.00 k USD. La contribution la plus négative vient de l'année 1997 (-206562.65 k USD). Le diagnostic de développement est initial_level, et l'hypothèse de frais de 0.2500 reste explicite.",
-        "causes": [
+        "conclusion": "Le résultat technique est négatif (-520 518 k$ pour 928 718 k$ de primes) parce que le S/P ultime (131,1 %) dépasse le S/P d'équilibre (75,0 %, avec 25 % de frais). La charge sinistre dépasse à elle seule les primes : le portefeuille perd de l'argent avant même de payer ses frais.\n\nCe n'est pas un problème de primes : elles ont augmenté de 51,3 % sur 1988-1997. La sinistralité s'est nettement dégradée : le S/P passe de 80,1 % en 1988 à 261,4 % en 1997 ; de la meilleure année (1988) à la pire (1997), l'effet sinistralité vaut -200 876 k$ et l'effet primes -1 928 k$. Les primes n'ont pas suivi la hausse de la charge. La perte est concentrée : 1997 (-206 563 k$) et 1995 (-85 506 k$) portent 56 % des pertes.\n\nCe n'est pas une dérive des provisions : le facteur de développement tardif est de 0,92 ; la charge était connue dès l'origine (S/P encouru initial 146,9 %). Ce n'est pas un artefact de calcul : le résultat reste négatif avec les 5 méthodes testées (entre -520 518 k$ et -243 645 k$) et représente 4,9 écarts-types de Mack. Face au marché, le portefeuille est plus sinistré que ses pairs : S/P de 131,1 %, au-dessus du troisième quartile de la branche (médiane 62,0 %, Q1 50,4 %, Q3 75,3 %, 21 pairs).\n\nLes données sont exploitables, avec des points de vigilance (link_ratio_outlier, incurred_release) qui rendent certains facteurs de développement instables. Point d'attention : par le passé, Chain-ladder payé a surestimé la charge (biais -7,8 % sur les coupures testées). Le déficit pourrait être surévalué.",
+        "hypotheses": [
           {
-            "description": "L'année de survenance 1997 concentre la contribution la plus négative au résultat technique (-206562.65 k USD), suivie de 1995 (-85506.09 k USD).",
+            "hypothese": "Le ratio est faussé par des anomalies de données",
+            "statut": "indeterminee",
+            "justification": "Pas d'anomalie critique, mais des avertissements : link_ratio_outlier, incurred_release.",
             "evidence_ids": [
               "EV-0002"
-            ],
-            "category": "accident_year"
+            ]
           },
           {
-            "description": "Le développement tardif n'est pas défavorable: facteur tardif pondéré 0.9224; le diagnostic est initial_level avec un loss ratio initial de 1.4686.",
+            "hypothese": "Les sinistres dépassent à eux seuls les primes",
+            "statut": "confirmee",
+            "justification": "S/P ultime 131,1 % : la charge excède les primes avant tout frais.",
             "evidence_ids": [
-              "EV-0003"
-            ],
-            "category": "development"
+              "EV-0001"
+            ]
           },
           {
-            "description": "Le loss ratio (1.3105) est moins bon que la médiane de la branche (0.6195), avec des quartiles 0.5042 et 0.7533 sur 21 pairs.",
+            "hypothese": "Le déficit tient à l'hypothèse de frais",
+            "statut": "ecartee",
+            "justification": "Même sans frais, un S/P de 131,1 % rend le résultat négatif.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Une baisse des primes explique la dégradation",
+            "statut": "ecartee",
+            "justification": "Primes +51,3 % sur 1988-1997.",
             "evidence_ids": [
               "EV-0004"
-            ],
-            "category": "market"
+            ]
           },
           {
-            "description": "Entre 1988 et 1997, le loss ratio varie de 1.8124 (worse).",
+            "hypothese": "La sinistralité s'est dégradée dans le temps",
+            "statut": "confirmee",
+            "justification": "S/P de 80,1 % en 1988 à 261,4 % en 1997.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La perte est concentrée sur quelques années de survenance",
+            "statut": "confirmee",
+            "justification": "1997 (-206 563 k$) et 1995 (-85 506 k$) portent 56 % des pertes.",
+            "evidence_ids": [
+              "EV-0003"
+            ]
+          },
+          {
+            "hypothese": "Les provisions initiales étaient insuffisantes (mali de liquidation)",
+            "statut": "ecartee",
+            "justification": "Facteur tardif 0,92, sans dérive ; la charge était connue dès l'origine (S/P encouru initial 146,9 %).",
             "evidence_ids": [
               "EV-0005"
+            ]
+          },
+          {
+            "hypothese": "Le déficit est un artefact de la méthode de projection",
+            "statut": "ecartee",
+            "justification": "Même signe pour les 5 méthodes (résultat entre -520 518 k$ et -243 645 k$) et représente 4,9 écarts-types de Mack.",
+            "evidence_ids": [
+              "EV-0006"
+            ]
+          },
+          {
+            "hypothese": "Le portefeuille est structurellement plus sinistré que ses pairs",
+            "statut": "confirmee",
+            "justification": "S/P 131,1 %, au-dessus du troisième quartile (médiane 62,0 %, Q1 50,4 %, Q3 75,3 %, 21 pairs).",
+            "evidence_ids": [
+              "EV-0007"
+            ]
+          },
+          {
+            "hypothese": "La projection est biaisée sur ce portefeuille",
+            "statut": "confirmee",
+            "justification": "Chain-ladder payé a historiquement surestimé (biais -7,8 %) ; méthode la plus stable : Chain-ladder payé.",
+            "evidence_ids": [
+              "EV-0008"
+            ]
+          }
+        ],
+        "causes": [
+          {
+            "description": "S/P ultime 131,1 % : la charge excède les primes avant tout frais.",
+            "evidence_ids": [
+              "EV-0001"
+            ],
+            "category": "loss_ratio"
+          },
+          {
+            "description": "S/P de 80,1 % en 1988 à 261,4 % en 1997.",
+            "evidence_ids": [
+              "EV-0004"
             ],
             "category": "trend"
           },
           {
-            "description": "Le backtest au cutoff 1995 indique 2 années sous-provisionnées et 6 sur-provisionnées (écart agrégé 0.7971).",
+            "description": "1997 (-206 563 k$) et 1995 (-85 506 k$) portent 56 % des pertes.",
             "evidence_ids": [
-              "EV-0006"
+              "EV-0003"
+            ],
+            "category": "accident_year"
+          },
+          {
+            "description": "S/P 131,1 %, au-dessus du troisième quartile (médiane 62,0 %, Q1 50,4 %, Q3 75,3 %, 21 pairs).",
+            "evidence_ids": [
+              "EV-0007"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Chain-ladder payé a historiquement surestimé (biais -7,8 %) ; méthode la plus stable : Chain-ladder payé.",
+            "evidence_ids": [
+              "EV-0008"
             ],
             "category": "backtest"
           }
@@ -410,8 +680,14 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Loss ratio",
+            "label": "S/P ultime",
             "value": 1.3105,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "S/P d'équilibre",
+            "value": 0.75,
             "unit": "ratio",
             "evidence_id": "EV-0001"
           },
@@ -422,45 +698,81 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Contribution résultat 1997",
+            "label": "Contribution 1997",
             "value": -206562.65,
             "unit": "k USD",
-            "evidence_id": "EV-0002"
-          },
-          {
-            "label": "Facteur de développement tardif",
-            "value": 0.9224,
-            "unit": "ratio",
             "evidence_id": "EV-0003"
           },
           {
-            "label": "Médiane loss ratio de la branche",
+            "label": "Effet primes 1988->1997",
+            "value": -1927.78,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Effet sinistralité 1988->1997",
+            "value": -200876.11,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Résultat minimum selon les méthodes",
+            "value": -520518.38,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Résultat maximum selon les méthodes",
+            "value": -243645.39,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Écart-type de Mack des provisions",
+            "value": 106557.26,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Biais historique de la méthode de référence",
+            "value": -0.078,
+            "unit": "ratio",
+            "evidence_id": "EV-0008"
+          },
+          {
+            "label": "Médiane S/P de la branche",
             "value": 0.6195,
             "unit": "ratio",
-            "evidence_id": "EV-0004"
+            "evidence_id": "EV-0007"
           }
         ],
         "limites": [
-          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
-          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
-          "La base ne contient ni sinistres individuels ni données de marché externes.",
-          "Backtest au cutoff 1995: 2 années sous-provisionnées et 6 sur-provisionnées (écart agrégé 0.7971)."
+          "Le taux de frais de 25 % est une hypothèse : la base ne contient pas de frais.",
+          "Base agrégée : ni fréquence, ni coût moyen, ni exposition, ni sinistres graves ; une hausse du S/P ne peut pas être attribuée plus finement.",
+          "Les ultimes sont des projections sans facteur de queue ; les triangles de faible volume donnent des facteurs instables."
+        ],
+        "prochaines_etapes": [
+          "Décomposer la charge en fréquence et coût moyen et isoler les sinistres graves (données détaillées non disponibles dans la base agrégée).",
+          "Rechercher les causes de la hausse du S/P : inflation des coûts, changement de mix, sélection, évolution juridique.",
+          "Comparer tarifs, garanties et sélection des risques avec les pairs.",
+          "Corriger ou pondérer la méthode à la lumière de son biais historique.",
+          "Examiner les coefficients de développement atypiques signalés et, si besoin, les exclure ou lisser les facteurs avant de retenir la projection."
         ],
         "explication_suffisante": true
       },
       "verification": {
         "sourced": true,
         "source_ratio": 1.0,
-        "total_numbers": 29,
-        "sourced_numbers": 29,
+        "total_numbers": 55,
+        "sourced_numbers": 55,
         "unsourced_numbers": [],
         "cited_evidence_ids": [
           "EV-0001",
-          "EV-0002",
           "EV-0003",
           "EV-0004",
-          "EV-0005",
-          "EV-0006"
+          "EV-0006",
+          "EV-0007",
+          "EV-0008"
         ],
         "invalid_evidence_ids": [],
         "invalid_figures": [],
@@ -506,52 +818,120 @@
         "source_ratio": 1.0,
         "fully_correct": true
       },
-      "iterations": 8,
+      "iterations": 5,
       "stop_reason": "sufficient",
       "error": null,
-      "elapsed_seconds": 0.35,
+      "elapsed_seconds": 0.09,
       "final": {
-        "conclusion": "Le résultat technique est négatif (-158874.39 k USD) pour des primes acquises de 1049205.00 k USD. La contribution la plus négative vient de l'année 1996 (-53657.32 k USD). Le diagnostic de développement est initial_level, et l'hypothèse de frais de 0.2500 reste explicite.",
-        "causes": [
+        "conclusion": "Le résultat technique est négatif (-158 874 k$ pour 1 049 205 k$ de primes) parce que le S/P ultime (90,1 %) dépasse le S/P d'équilibre (75,0 %, avec 25 % de frais). Les sinistres seuls ne dépassent pas les primes : c'est l'hypothèse de frais de 25 % qui fait basculer le résultat. Il redeviendrait positif avec des frais inférieurs à 9,9 % des primes ; la conclusion dépend donc d'un paramètre que la base n'observe pas.\n\nLes primes ont baissé (-20,0 % sur 1988-1997), mais ce n'est pas l'effet principal : de la meilleure année (1988) à la pire (1996), l'effet sinistralité vaut -71 540 k$ et l'effet primes -5 950 k$. La sinistralité s'est nettement dégradée : le S/P passe de 57,4 % en 1988 à 110,4 % en 1997 ; de la meilleure année (1988) à la pire (1996), l'effet sinistralité vaut -71 540 k$ et l'effet primes -5 950 k$. Les primes n'ont pas suivi la hausse de la charge. La perte est diffuse et non accidentelle : 8 années négatives sur 10 ; les deux plus lourdes (1996 et 1997) n'en portent que 47 %.\n\nCe n'est pas une dérive des provisions : le facteur de développement tardif est de 0,85 ; la charge était connue dès l'origine (S/P encouru initial 123,6 %). Ce n'est pas un artefact de calcul : le résultat reste négatif avec les 5 méthodes testées (entre -243 135 k$ et -56 500 k$) et représente 5,3 écarts-types de Mack. Face au marché, le portefeuille est plus sinistré que ses pairs : S/P de 90,1 %, au-dessus du troisième quartile de la branche (médiane 62,0 %, Q1 50,4 %, Q3 75,3 %, 21 pairs).\n\nLes données sont exploitables, avec des points de vigilance (negative_paid_increment, incurred_release) qui rendent certains facteurs de développement instables. Point d'attention : par le passé, Chain-ladder payé a surestimé la charge (biais -8,3 % sur les coupures testées). Le déficit pourrait être surévalué ; la méthode la plus stable ici est Bornhuetter-Ferguson.",
+        "hypotheses": [
           {
-            "description": "L'année de survenance 1996 concentre la contribution la plus négative au résultat technique (-53657.32 k USD), suivie de 1997 (-38315.32 k USD).",
+            "hypothese": "Le ratio est faussé par des anomalies de données",
+            "statut": "indeterminee",
+            "justification": "Pas d'anomalie critique, mais des avertissements : negative_paid_increment, incurred_release.",
             "evidence_ids": [
               "EV-0002"
-            ],
-            "category": "accident_year"
+            ]
           },
           {
-            "description": "Le développement tardif n'est pas défavorable: facteur tardif pondéré 0.8536; le diagnostic est initial_level avec un loss ratio initial de 1.2358.",
+            "hypothese": "Les sinistres dépassent à eux seuls les primes",
+            "statut": "ecartee",
+            "justification": "S/P ultime 90,1 %, sous les primes.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Le déficit tient à l'hypothèse de frais",
+            "statut": "confirmee",
+            "justification": "S/P 90,1 % entre l'équilibre (75,0 %) et l'unité ; positif si les frais tombent sous 9,9 %.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Une baisse des primes explique la dégradation",
+            "statut": "indeterminee",
+            "justification": "Primes -20,0 %, mais de la meilleure année (1988) à la pire (1996), l'effet sinistralité vaut -71 540 k$ et l'effet primes -5 950 k$.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La sinistralité s'est dégradée dans le temps",
+            "statut": "confirmee",
+            "justification": "S/P de 57,4 % en 1988 à 110,4 % en 1997.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La perte est concentrée sur quelques années de survenance",
+            "statut": "ecartee",
+            "justification": "8 années négatives sur 10 ; les deux plus lourdes (1996 et 1997) n'en portent que 47 %.",
             "evidence_ids": [
               "EV-0003"
-            ],
-            "category": "development"
+            ]
           },
           {
-            "description": "Le loss ratio (0.9014) est inférieur à 1, mais le combined ratio (1.1514) dépasse 1 sous l'hypothèse de frais 0.2500.",
+            "hypothese": "Les provisions initiales étaient insuffisantes (mali de liquidation)",
+            "statut": "ecartee",
+            "justification": "Facteur tardif 0,85, sans dérive ; la charge était connue dès l'origine (S/P encouru initial 123,6 %).",
+            "evidence_ids": [
+              "EV-0005"
+            ]
+          },
+          {
+            "hypothese": "Le déficit est un artefact de la méthode de projection",
+            "statut": "ecartee",
+            "justification": "Même signe pour les 5 méthodes (résultat entre -243 135 k$ et -56 500 k$) et représente 5,3 écarts-types de Mack.",
+            "evidence_ids": [
+              "EV-0006"
+            ]
+          },
+          {
+            "hypothese": "Le portefeuille est structurellement plus sinistré que ses pairs",
+            "statut": "confirmee",
+            "justification": "S/P 90,1 %, au-dessus du troisième quartile (médiane 62,0 %, Q1 50,4 %, Q3 75,3 %, 21 pairs).",
+            "evidence_ids": [
+              "EV-0007"
+            ]
+          },
+          {
+            "hypothese": "La projection est biaisée sur ce portefeuille",
+            "statut": "confirmee",
+            "justification": "Chain-ladder payé a historiquement surestimé (biais -8,3 %) ; méthode la plus stable : Bornhuetter-Ferguson.",
+            "evidence_ids": [
+              "EV-0008"
+            ]
+          }
+        ],
+        "causes": [
+          {
+            "description": "S/P 90,1 % entre l'équilibre (75,0 %) et l'unité ; positif si les frais tombent sous 9,9 %.",
             "evidence_ids": [
               "EV-0001"
             ],
             "category": "expense"
           },
           {
-            "description": "Le loss ratio (0.9014) est moins bon que la médiane de la branche (0.6195), avec des quartiles 0.5042 et 0.7533 sur 21 pairs.",
+            "description": "S/P de 57,4 % en 1988 à 110,4 % en 1997.",
             "evidence_ids": [
               "EV-0004"
-            ],
-            "category": "market"
-          },
-          {
-            "description": "Entre 1988 et 1997, le loss ratio varie de 0.5302 (worse).",
-            "evidence_ids": [
-              "EV-0006"
             ],
             "category": "trend"
           },
           {
-            "description": "Le backtest au cutoff 1995 indique 1 années sous-provisionnées et 7 sur-provisionnées (écart agrégé 0.1906).",
+            "description": "S/P 90,1 %, au-dessus du troisième quartile (médiane 62,0 %, Q1 50,4 %, Q3 75,3 %, 21 pairs).",
             "evidence_ids": [
               "EV-0007"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Chain-ladder payé a historiquement surestimé (biais -8,3 %) ; méthode la plus stable : Bornhuetter-Ferguson.",
+            "evidence_ids": [
+              "EV-0008"
             ],
             "category": "backtest"
           }
@@ -564,8 +944,14 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Loss ratio",
+            "label": "S/P ultime",
             "value": 0.9014,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "S/P d'équilibre",
+            "value": 0.75,
             "unit": "ratio",
             "evidence_id": "EV-0001"
           },
@@ -576,45 +962,82 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Contribution résultat 1996",
+            "label": "Contribution 1996",
             "value": -53657.32,
             "unit": "k USD",
-            "evidence_id": "EV-0002"
-          },
-          {
-            "label": "Facteur de développement tardif",
-            "value": 0.8536,
-            "unit": "ratio",
             "evidence_id": "EV-0003"
           },
           {
-            "label": "Médiane loss ratio de la branche",
+            "label": "Effet primes 1988->1996",
+            "value": -5949.58,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Effet sinistralité 1988->1996",
+            "value": -71540.24,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Résultat minimum selon les méthodes",
+            "value": -243135.25,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Résultat maximum selon les méthodes",
+            "value": -56500.4,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Écart-type de Mack des provisions",
+            "value": 30155.83,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Biais historique de la méthode de référence",
+            "value": -0.0826,
+            "unit": "ratio",
+            "evidence_id": "EV-0008"
+          },
+          {
+            "label": "Médiane S/P de la branche",
             "value": 0.6195,
             "unit": "ratio",
-            "evidence_id": "EV-0004"
+            "evidence_id": "EV-0007"
           }
         ],
         "limites": [
-          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
-          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
-          "La base ne contient ni sinistres individuels ni données de marché externes.",
-          "Backtest au cutoff 1995: 1 années sous-provisionnées et 7 sur-provisionnées (écart agrégé 0.1906)."
+          "Le taux de frais de 25 % est une hypothèse : la base ne contient pas de frais.",
+          "Base agrégée : ni fréquence, ni coût moyen, ni exposition, ni sinistres graves ; une hausse du S/P ne peut pas être attribuée plus finement.",
+          "Les ultimes sont des projections sans facteur de queue ; les triangles de faible volume donnent des facteurs instables."
+        ],
+        "prochaines_etapes": [
+          "Remplacer le taux de frais hypothétique par les frais réels du portefeuille.",
+          "Rechercher les causes de la hausse du S/P : inflation des coûts, changement de mix, sélection, évolution juridique.",
+          "Comparer tarifs, garanties et sélection des risques avec les pairs.",
+          "Corriger ou pondérer la méthode à la lumière de son biais historique.",
+          "Examiner les coefficients de développement atypiques signalés et, si besoin, les exclure ou lisser les facteurs avant de retenir la projection.",
+          "Distinguer baisse de tarif et baisse d'exposition (nombre de contrats, assiette) : la base ne fournit que les primes."
         ],
         "explication_suffisante": true
       },
       "verification": {
         "sourced": true,
         "source_ratio": 1.0,
-        "total_numbers": 34,
-        "sourced_numbers": 34,
+        "total_numbers": 58,
+        "sourced_numbers": 58,
         "unsourced_numbers": [],
         "cited_evidence_ids": [
           "EV-0001",
-          "EV-0002",
           "EV-0003",
           "EV-0004",
           "EV-0006",
-          "EV-0007"
+          "EV-0007",
+          "EV-0008"
         ],
         "invalid_evidence_ids": [],
         "invalid_figures": [],
@@ -660,54 +1083,107 @@
         "source_ratio": 1.0,
         "fully_correct": true
       },
-      "iterations": 8,
+      "iterations": 5,
       "stop_reason": "sufficient",
       "error": null,
-      "elapsed_seconds": 0.39,
+      "elapsed_seconds": 0.12,
       "final": {
-        "conclusion": "Le résultat technique est négatif (-80148.38 k USD) pour des primes acquises de 2238741.00 k USD. La contribution la plus négative vient de l'année 1990 (-58720.55 k USD). Le diagnostic de développement est no_major_development_issue, et l'hypothèse de frais de 0.2500 reste explicite.",
-        "causes": [
+        "conclusion": "Le résultat technique est négatif (-80 148 k$ pour 2 238 741 k$ de primes) parce que le S/P ultime (78,6 %) dépasse le S/P d'équilibre (75,0 %, avec 25 % de frais). Les sinistres seuls ne dépassent pas les primes : c'est l'hypothèse de frais de 25 % qui fait basculer le résultat. Il redeviendrait positif avec des frais inférieurs à 21,4 % des primes ; la conclusion dépend donc d'un paramètre que la base n'observe pas.\n\nLes primes ont baissé (-98,1 % sur 1988-1997), mais ce n'est pas l'effet principal : de la meilleure année (1993) à la pire (1990), l'effet sinistralité vaut -123 560 k$ et l'effet primes 18 334 k$. Ce n'est pas une dérive récente : le S/P recule de 82,4 % à 40,6 % sur 1988-1997, mais 5 années sur 10 restent au-dessus de l'équilibre. Le niveau de sinistralité est structurellement trop élevé pour le tarif. La perte est concentrée : 1990 (-58 721 k$) et 1988 (-29 266 k$) portent 57 % des pertes.\n\nCe n'est pas une dérive des provisions : le facteur de développement tardif est de 1,00. Ce n'est pas un artefact de calcul : le résultat reste négatif avec les 5 méthodes testées (entre -80 148 k$ et -48 318 k$) et représente 1,4 écarts-types de Mack. Face au marché, le portefeuille est plus sinistré que ses pairs : S/P de 78,6 %, au-dessus du troisième quartile de la branche (médiane 59,9 %, Q1 49,5 %, Q3 70,0 %, 103 pairs).\n\nLes données sont exploitables, avec des points de vigilance (link_ratio_outlier, incurred_release) qui rendent certains facteurs de développement instables.",
+        "hypotheses": [
           {
-            "description": "L'année de survenance 1990 concentre la contribution la plus négative au résultat technique (-58720.55 k USD), suivie de 1988 (-29265.50 k USD).",
+            "hypothese": "Le ratio est faussé par des anomalies de données",
+            "statut": "indeterminee",
+            "justification": "Pas d'anomalie critique, mais des avertissements : link_ratio_outlier, incurred_release.",
             "evidence_ids": [
               "EV-0002"
-            ],
-            "category": "accident_year"
+            ]
           },
           {
-            "description": "Le développement tardif n'est pas défavorable: facteur tardif pondéré 1.0031; le diagnostic est no_major_development_issue avec un loss ratio initial de 0.8291.",
+            "hypothese": "Les sinistres dépassent à eux seuls les primes",
+            "statut": "ecartee",
+            "justification": "S/P ultime 78,6 %, sous les primes.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Le déficit tient à l'hypothèse de frais",
+            "statut": "confirmee",
+            "justification": "S/P 78,6 % entre l'équilibre (75,0 %) et l'unité ; positif si les frais tombent sous 21,4 %.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Une baisse des primes explique la dégradation",
+            "statut": "indeterminee",
+            "justification": "Primes -98,1 %, mais de la meilleure année (1993) à la pire (1990), l'effet sinistralité vaut -123 560 k$ et l'effet primes 18 334 k$.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La sinistralité s'est dégradée dans le temps",
+            "statut": "ecartee",
+            "justification": "S/P de 82,4 % à 40,6 % ; 5 années sur 10 au-dessus de l'équilibre.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La perte est concentrée sur quelques années de survenance",
+            "statut": "confirmee",
+            "justification": "1990 (-58 721 k$) et 1988 (-29 266 k$) portent 57 % des pertes.",
             "evidence_ids": [
               "EV-0003"
-            ],
-            "category": "development"
+            ]
           },
           {
-            "description": "Le loss ratio (0.7858) est inférieur à 1, mais le combined ratio (1.0358) dépasse 1 sous l'hypothèse de frais 0.2500.",
+            "hypothese": "Les provisions initiales étaient insuffisantes (mali de liquidation)",
+            "statut": "ecartee",
+            "justification": "Facteur tardif 1,00, sans dérive.",
+            "evidence_ids": [
+              "EV-0005"
+            ]
+          },
+          {
+            "hypothese": "Le déficit est un artefact de la méthode de projection",
+            "statut": "ecartee",
+            "justification": "Même signe pour les 5 méthodes (résultat entre -80 148 k$ et -48 318 k$) et représente 1,4 écarts-types de Mack.",
+            "evidence_ids": [
+              "EV-0006"
+            ]
+          },
+          {
+            "hypothese": "Le portefeuille est structurellement plus sinistré que ses pairs",
+            "statut": "confirmee",
+            "justification": "S/P 78,6 %, au-dessus du troisième quartile (médiane 59,9 %, Q1 49,5 %, Q3 70,0 %, 103 pairs).",
+            "evidence_ids": [
+              "EV-0007"
+            ]
+          }
+        ],
+        "causes": [
+          {
+            "description": "S/P 78,6 % entre l'équilibre (75,0 %) et l'unité ; positif si les frais tombent sous 21,4 %.",
             "evidence_ids": [
               "EV-0001"
             ],
             "category": "expense"
           },
           {
-            "description": "Le loss ratio (0.7858) est moins bon que la médiane de la branche (0.5988), avec des quartiles 0.4954 et 0.7005 sur 103 pairs.",
+            "description": "1990 (-58 721 k$) et 1988 (-29 266 k$) portent 57 % des pertes.",
             "evidence_ids": [
-              "EV-0004"
+              "EV-0003"
             ],
-            "category": "market"
+            "category": "accident_year"
           },
           {
-            "description": "Entre 1988 et 1997, le loss ratio varie de -0.4176 (better).",
-            "evidence_ids": [
-              "EV-0006"
-            ],
-            "category": "trend"
-          },
-          {
-            "description": "Le backtest au cutoff 1995 indique 7 années sous-provisionnées et 1 sur-provisionnées (écart agrégé -0.0361).",
+            "description": "S/P 78,6 %, au-dessus du troisième quartile (médiane 59,9 %, Q1 49,5 %, Q3 70,0 %, 103 pairs).",
             "evidence_ids": [
               "EV-0007"
             ],
-            "category": "backtest"
+            "category": "market"
           }
         ],
         "chiffres_cles": [
@@ -718,8 +1194,14 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Loss ratio",
+            "label": "S/P ultime",
             "value": 0.7858,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "S/P d'équilibre",
+            "value": 0.75,
             "unit": "ratio",
             "evidence_id": "EV-0001"
           },
@@ -730,41 +1212,69 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Contribution résultat 1990",
+            "label": "Contribution 1990",
             "value": -58720.55,
             "unit": "k USD",
-            "evidence_id": "EV-0002"
-          },
-          {
-            "label": "Facteur de développement tardif",
-            "value": 1.0031,
-            "unit": "ratio",
             "evidence_id": "EV-0003"
           },
           {
-            "label": "Médiane loss ratio de la branche",
+            "label": "Effet primes 1993->1990",
+            "value": 18334.36,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Effet sinistralité 1993->1990",
+            "value": -123559.84,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Résultat minimum selon les méthodes",
+            "value": -80148.38,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Résultat maximum selon les méthodes",
+            "value": -48318.25,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Écart-type de Mack des provisions",
+            "value": 58633.45,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Médiane S/P de la branche",
             "value": 0.5988,
             "unit": "ratio",
-            "evidence_id": "EV-0004"
+            "evidence_id": "EV-0007"
           }
         ],
         "limites": [
-          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
-          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
-          "La base ne contient ni sinistres individuels ni données de marché externes.",
-          "Backtest au cutoff 1995: 7 années sous-provisionnées et 1 sur-provisionnées (écart agrégé -0.0361)."
+          "Le taux de frais de 25 % est une hypothèse : la base ne contient pas de frais.",
+          "Base agrégée : ni fréquence, ni coût moyen, ni exposition, ni sinistres graves ; une hausse du S/P ne peut pas être attribuée plus finement.",
+          "Les ultimes sont des projections sans facteur de queue ; les triangles de faible volume donnent des facteurs instables."
+        ],
+        "prochaines_etapes": [
+          "Remplacer le taux de frais hypothétique par les frais réels du portefeuille.",
+          "Comparer tarifs, garanties et sélection des risques avec les pairs.",
+          "Examiner les coefficients de développement atypiques signalés et, si besoin, les exclure ou lisser les facteurs avant de retenir la projection.",
+          "Distinguer baisse de tarif et baisse d'exposition (nombre de contrats, assiette) : la base ne fournit que les primes."
         ],
         "explication_suffisante": true
       },
       "verification": {
         "sourced": true,
         "source_ratio": 1.0,
-        "total_numbers": 34,
-        "sourced_numbers": 34,
+        "total_numbers": 54,
+        "sourced_numbers": 54,
         "unsourced_numbers": [],
         "cited_evidence_ids": [
           "EV-0001",
-          "EV-0002",
           "EV-0003",
           "EV-0004",
           "EV-0006",
@@ -814,54 +1324,93 @@
         "source_ratio": 1.0,
         "fully_correct": true
       },
-      "iterations": 8,
+      "iterations": 4,
       "stop_reason": "sufficient",
       "error": null,
-      "elapsed_seconds": 0.29,
+      "elapsed_seconds": 0.09,
       "final": {
-        "conclusion": "Le résultat technique est négatif (-103737.66 k USD) pour des primes acquises de 1825656.00 k USD. La contribution la plus négative vient de l'année 1989 (-25180.16 k USD). Le diagnostic de développement est no_major_development_issue, et l'hypothèse de frais de 0.2500 reste explicite.",
-        "causes": [
+        "conclusion": "Le résultat technique est négatif (-103 738 k$ pour 1 825 656 k$ de primes) parce que le S/P ultime (80,7 %) dépasse le S/P d'équilibre (75,0 %, avec 25 % de frais). Les sinistres seuls ne dépassent pas les primes : c'est l'hypothèse de frais de 25 % qui fait basculer le résultat. Il redeviendrait positif avec des frais inférieurs à 19,3 % des primes ; la conclusion dépend donc d'un paramètre que la base n'observe pas.\n\nCe n'est pas un problème de primes : elles ont augmenté de 254,4 % sur 1988-1997. Ce n'est pas une dérive récente : le S/P recule de 88,9 % à 75,8 % sur 1988-1997, mais 9 années sur 10 restent au-dessus de l'équilibre. Le niveau de sinistralité est structurellement trop élevé pour le tarif. La perte est diffuse et non accidentelle : 9 années négatives sur 10 ; les deux plus lourdes (1989 et 1990) n'en portent que 43 %.\n\nCe n'est pas une dérive des provisions : le facteur de développement tardif est de 0,95. Ce n'est pas un artefact de calcul : le résultat reste négatif avec les 5 méthodes testées (entre -242 648 k$ et -103 738 k$) et représente 3,6 écarts-types de Mack. Face au marché, le portefeuille est en ligne avec ses pairs (S/P de 80,7 %, entre les quartiles ; médiane 77,2 %, Q1 67,8 %, Q3 84,5 %, 117 pairs) : le déficit reflète aussi les conditions de la branche.\n\nLes données sont propres : aucune anomalie dans les primes ni dans les triangles.",
+        "hypotheses": [
           {
-            "description": "L'année de survenance 1989 concentre la contribution la plus négative au résultat technique (-25180.16 k USD), suivie de 1990 (-21809.46 k USD).",
+            "hypothese": "Le ratio est faussé par des anomalies de données",
+            "statut": "ecartee",
+            "justification": "Aucune anomalie dans les primes et les triangles.",
             "evidence_ids": [
               "EV-0002"
-            ],
-            "category": "accident_year"
+            ]
           },
           {
-            "description": "Le développement tardif n'est pas défavorable: facteur tardif pondéré 0.9512; le diagnostic est no_major_development_issue avec un loss ratio initial de 0.9552.",
+            "hypothese": "Les sinistres dépassent à eux seuls les primes",
+            "statut": "ecartee",
+            "justification": "S/P ultime 80,7 %, sous les primes.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Le déficit tient à l'hypothèse de frais",
+            "statut": "confirmee",
+            "justification": "S/P 80,7 % entre l'équilibre (75,0 %) et l'unité ; positif si les frais tombent sous 19,3 %.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Une baisse des primes explique la dégradation",
+            "statut": "ecartee",
+            "justification": "Primes +254,4 % sur 1988-1997.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La sinistralité s'est dégradée dans le temps",
+            "statut": "ecartee",
+            "justification": "S/P de 88,9 % à 75,8 % ; 9 années sur 10 au-dessus de l'équilibre.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La perte est concentrée sur quelques années de survenance",
+            "statut": "ecartee",
+            "justification": "9 années négatives sur 10 ; les deux plus lourdes (1989 et 1990) n'en portent que 43 %.",
             "evidence_ids": [
               "EV-0003"
-            ],
-            "category": "development"
+            ]
           },
           {
-            "description": "Le loss ratio (0.8068) est inférieur à 1, mais le combined ratio (1.0568) dépasse 1 sous l'hypothèse de frais 0.2500.",
+            "hypothese": "Les provisions initiales étaient insuffisantes (mali de liquidation)",
+            "statut": "ecartee",
+            "justification": "Facteur tardif 0,95, sans dérive.",
+            "evidence_ids": [
+              "EV-0005"
+            ]
+          },
+          {
+            "hypothese": "Le déficit est un artefact de la méthode de projection",
+            "statut": "ecartee",
+            "justification": "Même signe pour les 5 méthodes (résultat entre -242 648 k$ et -103 738 k$) et représente 3,6 écarts-types de Mack.",
+            "evidence_ids": [
+              "EV-0006"
+            ]
+          },
+          {
+            "hypothese": "Le portefeuille est structurellement plus sinistré que ses pairs",
+            "statut": "ecartee",
+            "justification": "S/P 80,7 %, entre les quartiles, en ligne avec les pairs (médiane 77,2 %, Q1 67,8 %, Q3 84,5 %, 117 pairs).",
+            "evidence_ids": [
+              "EV-0007"
+            ]
+          }
+        ],
+        "causes": [
+          {
+            "description": "S/P 80,7 % entre l'équilibre (75,0 %) et l'unité ; positif si les frais tombent sous 19,3 %.",
             "evidence_ids": [
               "EV-0001"
             ],
             "category": "expense"
-          },
-          {
-            "description": "Le loss ratio (0.8068) est en ligne avec la médiane de la branche (0.7716), avec des quartiles 0.6778 et 0.8454 sur 117 pairs.",
-            "evidence_ids": [
-              "EV-0004"
-            ],
-            "category": "market"
-          },
-          {
-            "description": "Entre 1988 et 1997, le loss ratio varie de -0.1303 (better).",
-            "evidence_ids": [
-              "EV-0006"
-            ],
-            "category": "trend"
-          },
-          {
-            "description": "Le backtest au cutoff 1995 indique 3 années sous-provisionnées et 5 sur-provisionnées (écart agrégé 0.1060).",
-            "evidence_ids": [
-              "EV-0007"
-            ],
-            "category": "backtest"
           }
         ],
         "chiffres_cles": [
@@ -872,8 +1421,14 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Loss ratio",
+            "label": "S/P ultime",
             "value": 0.8068,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "S/P d'équilibre",
+            "value": 0.75,
             "unit": "ratio",
             "evidence_id": "EV-0001"
           },
@@ -884,41 +1439,66 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Contribution résultat 1989",
+            "label": "Contribution 1989",
             "value": -25180.16,
             "unit": "k USD",
-            "evidence_id": "EV-0002"
-          },
-          {
-            "label": "Facteur de développement tardif",
-            "value": 0.9512,
-            "unit": "ratio",
             "evidence_id": "EV-0003"
           },
           {
-            "label": "Médiane loss ratio de la branche",
+            "label": "Effet primes 1995->1989",
+            "value": -3977.08,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Effet sinistralité 1995->1989",
+            "value": -27345.3,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Résultat minimum selon les méthodes",
+            "value": -242648.0,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Résultat maximum selon les méthodes",
+            "value": -103737.66,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Écart-type de Mack des provisions",
+            "value": 29190.67,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Médiane S/P de la branche",
             "value": 0.7716,
             "unit": "ratio",
-            "evidence_id": "EV-0004"
+            "evidence_id": "EV-0007"
           }
         ],
         "limites": [
-          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
-          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
-          "La base ne contient ni sinistres individuels ni données de marché externes.",
-          "Backtest au cutoff 1995: 3 années sous-provisionnées et 5 sur-provisionnées (écart agrégé 0.1060)."
+          "Le taux de frais de 25 % est une hypothèse : la base ne contient pas de frais.",
+          "Base agrégée : ni fréquence, ni coût moyen, ni exposition, ni sinistres graves ; une hausse du S/P ne peut pas être attribuée plus finement.",
+          "Les ultimes sont des projections sans facteur de queue ; les triangles de faible volume donnent des facteurs instables."
+        ],
+        "prochaines_etapes": [
+          "Remplacer le taux de frais hypothétique par les frais réels du portefeuille."
         ],
         "explication_suffisante": true
       },
       "verification": {
         "sourced": true,
         "source_ratio": 1.0,
-        "total_numbers": 34,
-        "sourced_numbers": 34,
+        "total_numbers": 40,
+        "sourced_numbers": 40,
         "unsourced_numbers": [],
         "cited_evidence_ids": [
           "EV-0001",
-          "EV-0002",
           "EV-0003",
           "EV-0004",
           "EV-0006",
@@ -968,52 +1548,134 @@
         "source_ratio": 1.0,
         "fully_correct": true
       },
-      "iterations": 8,
+      "iterations": 5,
       "stop_reason": "sufficient",
       "error": null,
-      "elapsed_seconds": 0.33,
+      "elapsed_seconds": 0.12,
       "final": {
-        "conclusion": "Le résultat technique est négatif (-198344.56 k USD) pour des primes acquises de 1270861.00 k USD. La contribution la plus négative vient de l'année 1997 (-91362.59 k USD). Le diagnostic de développement est no_major_development_issue, et l'hypothèse de frais de 0.2500 reste explicite.",
-        "causes": [
+        "conclusion": "Le résultat technique est négatif (-198 345 k$ pour 1 270 861 k$ de primes) parce que le S/P ultime (90,6 %) dépasse le S/P d'équilibre (75,0 %, avec 25 % de frais). Les sinistres seuls ne dépassent pas les primes : c'est l'hypothèse de frais de 25 % qui fait basculer le résultat. Il redeviendrait positif avec des frais inférieurs à 9,4 % des primes ; la conclusion dépend donc d'un paramètre que la base n'observe pas.\n\nCe n'est pas un problème de primes : elles ont augmenté de 97,3 % sur 1988-1997. La sinistralité s'est nettement dégradée : le S/P passe de 76,5 % en 1988 à 130,5 % en 1997 ; de la meilleure année (1992) à la pire (1997), l'effet sinistralité vaut -98 343 k$ et l'effet primes 2 905 k$. Les primes n'ont pas suivi la hausse de la charge. La perte est concentrée : 1997 (-91 363 k$) et 1996 (-63 943 k$) portent 76 % des pertes.\n\nCe n'est pas une dérive des provisions : le facteur de développement tardif est de 0,99. Attention : le signe du résultat dépend de la méthode (3 négatives sur 5, résultat entre -198 345 k$ et 55 229 k$). Le déficit n'est pas établi tant que le choix de méthode n'est pas arbitré. Face au marché, le portefeuille est plus sinistré que ses pairs : S/P de 90,6 %, au-dessus du troisième quartile de la branche (médiane 77,2 %, Q1 67,8 %, Q3 84,0 %, 117 pairs).\n\nLes données sont exploitables, avec des points de vigilance (negative_paid_increment) qui rendent certains facteurs de développement instables. Point d'attention : par le passé, Chain-ladder payé a sous-estimé la charge (biais +10,1 % sur les coupures testées). Le déficit pourrait être plus lourd qu'affiché.",
+        "hypotheses": [
           {
-            "description": "L'année de survenance 1997 concentre la contribution la plus négative au résultat technique (-91362.59 k USD), suivie de 1996 (-63943.10 k USD).",
+            "hypothese": "Le ratio est faussé par des anomalies de données",
+            "statut": "indeterminee",
+            "justification": "Pas d'anomalie critique, mais des avertissements : negative_paid_increment.",
             "evidence_ids": [
               "EV-0002"
-            ],
-            "category": "accident_year"
+            ]
           },
           {
-            "description": "Le développement tardif n'est pas défavorable: facteur tardif pondéré 0.9876; le diagnostic est no_major_development_issue avec un loss ratio initial de 0.7628.",
+            "hypothese": "Les sinistres dépassent à eux seuls les primes",
+            "statut": "ecartee",
+            "justification": "S/P ultime 90,6 %, sous les primes.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Le déficit tient à l'hypothèse de frais",
+            "statut": "confirmee",
+            "justification": "S/P 90,6 % entre l'équilibre (75,0 %) et l'unité ; positif si les frais tombent sous 9,4 %.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Une baisse des primes explique la dégradation",
+            "statut": "ecartee",
+            "justification": "Primes +97,3 % sur 1988-1997.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La sinistralité s'est dégradée dans le temps",
+            "statut": "confirmee",
+            "justification": "S/P de 76,5 % en 1988 à 130,5 % en 1997.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La perte est concentrée sur quelques années de survenance",
+            "statut": "confirmee",
+            "justification": "1997 (-91 363 k$) et 1996 (-63 943 k$) portent 76 % des pertes.",
             "evidence_ids": [
               "EV-0003"
-            ],
-            "category": "development"
+            ]
           },
           {
-            "description": "Le loss ratio (0.9061) est inférieur à 1, mais le combined ratio (1.1561) dépasse 1 sous l'hypothèse de frais 0.2500.",
+            "hypothese": "Les provisions initiales étaient insuffisantes (mali de liquidation)",
+            "statut": "ecartee",
+            "justification": "Facteur tardif 0,99, sans dérive.",
+            "evidence_ids": [
+              "EV-0005"
+            ]
+          },
+          {
+            "hypothese": "Le déficit est un artefact de la méthode de projection",
+            "statut": "confirmee",
+            "justification": "3 méthodes négatives sur 5 ; résultat entre -198 345 k$ et 55 229 k$.",
+            "evidence_ids": [
+              "EV-0006"
+            ]
+          },
+          {
+            "hypothese": "Le portefeuille est structurellement plus sinistré que ses pairs",
+            "statut": "confirmee",
+            "justification": "S/P 90,6 %, au-dessus du troisième quartile (médiane 77,2 %, Q1 67,8 %, Q3 84,0 %, 117 pairs).",
+            "evidence_ids": [
+              "EV-0007"
+            ]
+          },
+          {
+            "hypothese": "La projection est biaisée sur ce portefeuille",
+            "statut": "confirmee",
+            "justification": "Chain-ladder payé a historiquement sous-estimé (biais +10,1 %).",
+            "evidence_ids": [
+              "EV-0008"
+            ]
+          }
+        ],
+        "causes": [
+          {
+            "description": "S/P 90,6 % entre l'équilibre (75,0 %) et l'unité ; positif si les frais tombent sous 9,4 %.",
             "evidence_ids": [
               "EV-0001"
             ],
             "category": "expense"
           },
           {
-            "description": "Le loss ratio (0.9061) est moins bon que la médiane de la branche (0.7716), avec des quartiles 0.6778 et 0.8397 sur 117 pairs.",
+            "description": "S/P de 76,5 % en 1988 à 130,5 % en 1997.",
             "evidence_ids": [
               "EV-0004"
-            ],
-            "category": "market"
-          },
-          {
-            "description": "Entre 1988 et 1997, le loss ratio varie de 0.5399 (worse).",
-            "evidence_ids": [
-              "EV-0006"
             ],
             "category": "trend"
           },
           {
-            "description": "Le backtest au cutoff 1995 indique 5 années sous-provisionnées et 3 sur-provisionnées (écart agrégé 0.0752).",
+            "description": "1997 (-91 363 k$) et 1996 (-63 943 k$) portent 76 % des pertes.",
+            "evidence_ids": [
+              "EV-0003"
+            ],
+            "category": "accident_year"
+          },
+          {
+            "description": "3 méthodes négatives sur 5 ; résultat entre -198 345 k$ et 55 229 k$.",
+            "evidence_ids": [
+              "EV-0006"
+            ],
+            "category": "method"
+          },
+          {
+            "description": "S/P 90,6 %, au-dessus du troisième quartile (médiane 77,2 %, Q1 67,8 %, Q3 84,0 %, 117 pairs).",
             "evidence_ids": [
               "EV-0007"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Chain-ladder payé a historiquement sous-estimé (biais +10,1 %).",
+            "evidence_ids": [
+              "EV-0008"
             ],
             "category": "backtest"
           }
@@ -1026,8 +1688,14 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Loss ratio",
+            "label": "S/P ultime",
             "value": 0.9061,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "S/P d'équilibre",
+            "value": 0.75,
             "unit": "ratio",
             "evidence_id": "EV-0001"
           },
@@ -1038,45 +1706,82 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Contribution résultat 1997",
+            "label": "Contribution 1997",
             "value": -91362.59,
             "unit": "k USD",
-            "evidence_id": "EV-0002"
-          },
-          {
-            "label": "Facteur de développement tardif",
-            "value": 0.9876,
-            "unit": "ratio",
             "evidence_id": "EV-0003"
           },
           {
-            "label": "Médiane loss ratio de la branche",
+            "label": "Effet primes 1992->1997",
+            "value": 2904.79,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Effet sinistralité 1992->1997",
+            "value": -98342.74,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Résultat minimum selon les méthodes",
+            "value": -198344.56,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Résultat maximum selon les méthodes",
+            "value": 55229.4,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Écart-type de Mack des provisions",
+            "value": 50892.4,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Biais historique de la méthode de référence",
+            "value": 0.1013,
+            "unit": "ratio",
+            "evidence_id": "EV-0008"
+          },
+          {
+            "label": "Médiane S/P de la branche",
             "value": 0.7716,
             "unit": "ratio",
-            "evidence_id": "EV-0004"
+            "evidence_id": "EV-0007"
           }
         ],
         "limites": [
-          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
-          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
-          "La base ne contient ni sinistres individuels ni données de marché externes.",
-          "Backtest au cutoff 1995: 5 années sous-provisionnées et 3 sur-provisionnées (écart agrégé 0.0752)."
+          "Le taux de frais de 25 % est une hypothèse : la base ne contient pas de frais.",
+          "Base agrégée : ni fréquence, ni coût moyen, ni exposition, ni sinistres graves ; une hausse du S/P ne peut pas être attribuée plus finement.",
+          "Les ultimes sont des projections sans facteur de queue ; les triangles de faible volume donnent des facteurs instables."
+        ],
+        "prochaines_etapes": [
+          "Remplacer le taux de frais hypothétique par les frais réels du portefeuille.",
+          "Rechercher les causes de la hausse du S/P : inflation des coûts, changement de mix, sélection, évolution juridique.",
+          "Arbitrer la méthode sur les années récentes (Bornhuetter-Ferguson) et documenter le choix.",
+          "Comparer tarifs, garanties et sélection des risques avec les pairs.",
+          "Corriger ou pondérer la méthode à la lumière de son biais historique.",
+          "Examiner les coefficients de développement atypiques signalés et, si besoin, les exclure ou lisser les facteurs avant de retenir la projection."
         ],
         "explication_suffisante": true
       },
       "verification": {
         "sourced": true,
         "source_ratio": 1.0,
-        "total_numbers": 34,
-        "sourced_numbers": 34,
+        "total_numbers": 62,
+        "sourced_numbers": 62,
         "unsourced_numbers": [],
         "cited_evidence_ids": [
           "EV-0001",
-          "EV-0002",
           "EV-0003",
           "EV-0004",
           "EV-0006",
-          "EV-0007"
+          "EV-0007",
+          "EV-0008"
         ],
         "invalid_evidence_ids": [],
         "invalid_figures": [],
@@ -1122,40 +1827,129 @@
         "source_ratio": 1.0,
         "fully_correct": true
       },
-      "iterations": 7,
+      "iterations": 5,
       "stop_reason": "sufficient",
       "error": null,
-      "elapsed_seconds": 0.34,
+      "elapsed_seconds": 0.11,
       "final": {
-        "conclusion": "Le résultat technique est négatif (-5966.83 k USD) pour des primes acquises de 2264.00 k USD. La contribution la plus négative vient de l'année 1996 (-2139.56 k USD). Le diagnostic de développement est both_initial_and_late, et l'hypothèse de frais de 0.2500 reste explicite.",
-        "causes": [
+        "conclusion": "Le résultat technique est négatif (-5 967 k$ pour 2 264 k$ de primes) parce que le S/P ultime (338,6 %) dépasse le S/P d'équilibre (75,0 %, avec 25 % de frais). La charge sinistre dépasse à elle seule les primes : le portefeuille perd de l'argent avant même de payer ses frais.\n\nCe n'est pas un problème de primes : elles ont augmenté de 79,5 % sur 1988-1997. Ce n'est pas une dérive récente : le S/P recule de 811,5 % à 107,1 % sur 1988-1997, mais 8 années sur 10 restent au-dessus de l'équilibre. Le niveau de sinistralité est structurellement trop élevé pour le tarif. La perte est concentrée : 1996 (-2 140 k$) et 1992 (-1 086 k$) portent 53 % des pertes.\n\nLes provisions initiales étaient insuffisantes : l'encouru a continué de monter après les premières évaluations (facteur tardif 1,18, 4 années adverses). Une partie de la perte est un mali de liquidation. Ce n'est pas un artefact de calcul : le résultat reste négatif avec les 5 méthodes testées (entre -5 967 k$ et -2 224 k$) et représente 1,6 écarts-types de Mack. Face au marché, le portefeuille est plus sinistré que ses pairs : S/P de 338,6 %, au-dessus du troisième quartile de la branche (médiane 49,3 %, Q1 34,0 %, Q3 70,8 %, 195 pairs).\n\nLes données sont exploitables, avec des points de vigilance (negative_paid_increment, paid_above_incurred, link_ratio_outlier, thin_volume) qui rendent certains facteurs de développement instables. Point d'attention : par le passé, Chain-ladder payé a surestimé la charge (biais -46,5 % sur les coupures testées). Le déficit pourrait être surévalué ; la méthode la plus stable ici est Encouru déclaré (sans IBNR).",
+        "hypotheses": [
           {
-            "description": "L'année de survenance 1996 concentre la contribution la plus négative au résultat technique (-2139.56 k USD), suivie de 1992 (-1086.43 k USD).",
+            "hypothese": "Le ratio est faussé par des anomalies de données",
+            "statut": "indeterminee",
+            "justification": "Pas d'anomalie critique, mais des avertissements : negative_paid_increment, paid_above_incurred, link_ratio_outlier, thin_volume.",
             "evidence_ids": [
               "EV-0002"
+            ]
+          },
+          {
+            "hypothese": "Les sinistres dépassent à eux seuls les primes",
+            "statut": "confirmee",
+            "justification": "S/P ultime 338,6 % : la charge excède les primes avant tout frais.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Le déficit tient à l'hypothèse de frais",
+            "statut": "ecartee",
+            "justification": "Même sans frais, un S/P de 338,6 % rend le résultat négatif.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Une baisse des primes explique la dégradation",
+            "statut": "ecartee",
+            "justification": "Primes +79,5 % sur 1988-1997.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La sinistralité s'est dégradée dans le temps",
+            "statut": "ecartee",
+            "justification": "S/P de 811,5 % à 107,1 % ; 8 années sur 10 au-dessus de l'équilibre.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La perte est concentrée sur quelques années de survenance",
+            "statut": "confirmee",
+            "justification": "1996 (-2 140 k$) et 1992 (-1 086 k$) portent 53 % des pertes.",
+            "evidence_ids": [
+              "EV-0003"
+            ]
+          },
+          {
+            "hypothese": "Les provisions initiales étaient insuffisantes (mali de liquidation)",
+            "statut": "confirmee",
+            "justification": "Facteur tardif 1,18, 4 années adverses.",
+            "evidence_ids": [
+              "EV-0005"
+            ]
+          },
+          {
+            "hypothese": "Le déficit est un artefact de la méthode de projection",
+            "statut": "ecartee",
+            "justification": "Même signe pour les 5 méthodes (résultat entre -5 967 k$ et -2 224 k$) et représente 1,6 écarts-types de Mack.",
+            "evidence_ids": [
+              "EV-0006"
+            ]
+          },
+          {
+            "hypothese": "Le portefeuille est structurellement plus sinistré que ses pairs",
+            "statut": "confirmee",
+            "justification": "S/P 338,6 %, au-dessus du troisième quartile (médiane 49,3 %, Q1 34,0 %, Q3 70,8 %, 195 pairs).",
+            "evidence_ids": [
+              "EV-0007"
+            ]
+          },
+          {
+            "hypothese": "La projection est biaisée sur ce portefeuille",
+            "statut": "confirmee",
+            "justification": "Chain-ladder payé a historiquement surestimé (biais -46,5 %) ; méthode la plus stable : Encouru déclaré (sans IBNR).",
+            "evidence_ids": [
+              "EV-0008"
+            ]
+          }
+        ],
+        "causes": [
+          {
+            "description": "S/P ultime 338,6 % : la charge excède les primes avant tout frais.",
+            "evidence_ids": [
+              "EV-0001"
+            ],
+            "category": "loss_ratio"
+          },
+          {
+            "description": "1996 (-2 140 k$) et 1992 (-1 086 k$) portent 53 % des pertes.",
+            "evidence_ids": [
+              "EV-0003"
             ],
             "category": "accident_year"
           },
           {
-            "description": "Le développement tardif est défavorable: facteur tardif pondéré 1.1817 et 4 années de survenance adverses.",
+            "description": "Facteur tardif 1,18, 4 années adverses.",
             "evidence_ids": [
-              "EV-0003"
+              "EV-0005"
             ],
             "category": "development"
           },
           {
-            "description": "Le loss ratio (3.3855) est moins bon que la médiane de la branche (0.4929), avec des quartiles 0.3402 et 0.7084 sur 195 pairs.",
+            "description": "S/P 338,6 %, au-dessus du troisième quartile (médiane 49,3 %, Q1 34,0 %, Q3 70,8 %, 195 pairs).",
             "evidence_ids": [
-              "EV-0004"
+              "EV-0007"
             ],
             "category": "market"
           },
           {
-            "description": "Entre 1988 et 1997, le loss ratio varie de -7.0440 (better).",
+            "description": "Chain-ladder payé a historiquement surestimé (biais -46,5 %) ; méthode la plus stable : Encouru déclaré (sans IBNR).",
             "evidence_ids": [
-              "EV-0005"
+              "EV-0008"
             ],
-            "category": "trend"
+            "category": "backtest"
           }
         ],
         "chiffres_cles": [
@@ -1166,8 +1960,14 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Loss ratio",
+            "label": "S/P ultime",
             "value": 3.3855,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "S/P d'équilibre",
+            "value": 0.75,
             "unit": "ratio",
             "evidence_id": "EV-0001"
           },
@@ -1178,44 +1978,82 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Contribution résultat 1996",
+            "label": "Contribution 1996",
             "value": -2139.56,
             "unit": "k USD",
-            "evidence_id": "EV-0002"
-          },
-          {
-            "label": "Facteur de développement tardif",
-            "value": 1.1817,
-            "unit": "ratio",
             "evidence_id": "EV-0003"
           },
           {
-            "label": "Médiane loss ratio de la branche",
+            "label": "Effet primes 1995->1996",
+            "value": -52.9832,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Effet sinistralité 1995->1996",
+            "value": -2207.76,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Résultat minimum selon les méthodes",
+            "value": -5966.83,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Résultat maximum selon les méthodes",
+            "value": -2224.0,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Écart-type de Mack des provisions",
+            "value": 3718.98,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Biais historique de la méthode de référence",
+            "value": -0.465,
+            "unit": "ratio",
+            "evidence_id": "EV-0008"
+          },
+          {
+            "label": "Médiane S/P de la branche",
             "value": 0.4929,
             "unit": "ratio",
-            "evidence_id": "EV-0004"
+            "evidence_id": "EV-0007"
           }
         ],
         "limites": [
-          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
-          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
-          "La base ne contient ni sinistres individuels ni données de marché externes.",
-          "Backtest au cutoff 1995: 0 années sous-provisionnées et 8 sur-provisionnées (écart agrégé 3.4921)."
+          "Le taux de frais de 25 % est une hypothèse : la base ne contient pas de frais.",
+          "Base agrégée : ni fréquence, ni coût moyen, ni exposition, ni sinistres graves ; une hausse du S/P ne peut pas être attribuée plus finement.",
+          "Les ultimes sont des projections sans facteur de queue ; les triangles de faible volume donnent des facteurs instables."
+        ],
+        "prochaines_etapes": [
+          "Décomposer la charge en fréquence et coût moyen et isoler les sinistres graves (données détaillées non disponibles dans la base agrégée).",
+          "Revoir les provisions dossier des années adverses et la politique de provisionnement initial.",
+          "Comparer tarifs, garanties et sélection des risques avec les pairs.",
+          "Corriger ou pondérer la méthode à la lumière de son biais historique.",
+          "Examiner les coefficients de développement atypiques signalés et, si besoin, les exclure ou lisser les facteurs avant de retenir la projection."
         ],
         "explication_suffisante": true
       },
       "verification": {
         "sourced": true,
         "source_ratio": 1.0,
-        "total_numbers": 25,
-        "sourced_numbers": 25,
+        "total_numbers": 51,
+        "sourced_numbers": 51,
         "unsourced_numbers": [],
         "cited_evidence_ids": [
           "EV-0001",
-          "EV-0002",
           "EV-0003",
           "EV-0004",
-          "EV-0005"
+          "EV-0005",
+          "EV-0006",
+          "EV-0007",
+          "EV-0008"
         ],
         "invalid_evidence_ids": [],
         "invalid_figures": [],
@@ -1261,45 +2099,134 @@
         "source_ratio": 1.0,
         "fully_correct": true
       },
-      "iterations": 7,
+      "iterations": 5,
       "stop_reason": "sufficient",
       "error": null,
-      "elapsed_seconds": 0.23,
+      "elapsed_seconds": 0.13,
       "final": {
-        "conclusion": "Le résultat technique est négatif (-898.04 k USD) pour des primes acquises de 585.00 k USD. La contribution la plus négative vient de l'année 1996 (-591.66 k USD). Le diagnostic de développement est late_development, et l'hypothèse de frais de 0.2500 reste explicite.",
-        "causes": [
+        "conclusion": "Le résultat technique est négatif (-898 k$ pour 585 k$ de primes) parce que le S/P ultime (228,5 %) dépasse le S/P d'équilibre (75,0 %, avec 25 % de frais). La charge sinistre dépasse à elle seule les primes : le portefeuille perd de l'argent avant même de payer ses frais.\n\nCe n'est pas un problème de primes : elles ont augmenté de 90,9 % sur 1988-1997. La sinistralité s'est nettement dégradée : le S/P passe de 61,4 % en 1988 à 121,6 % en 1997 ; de la meilleure année (1993) à la pire (1996), l'effet sinistralité vaut -622 k$ et l'effet primes 10 k$. Les primes n'ont pas suivi la hausse de la charge. La perte est concentrée : 1996 (-592 k$) et 1991 (-93 k$) portent 74 % des pertes.\n\nLes provisions initiales étaient insuffisantes : l'encouru a continué de monter après les premières évaluations (facteur tardif 1,48, 6 années adverses). Une partie de la perte est un mali de liquidation. Ce n'est pas un artefact de calcul : le résultat reste négatif avec les 5 méthodes testées (entre -962 k$ et -283 k$) et représente 1,7 écarts-types de Mack. Face au marché, le portefeuille est plus sinistré que ses pairs : S/P de 228,5 %, au-dessus du troisième quartile de la branche (médiane 49,3 %, Q1 34,0 %, Q3 70,8 %, 195 pairs).\n\nLes données sont exploitables, avec des points de vigilance (negative_paid_increment, paid_above_incurred, link_ratio_outlier, thin_volume) qui rendent certains facteurs de développement instables. Point d'attention : par le passé, Chain-ladder payé a sous-estimé la charge (biais +17,3 % sur les coupures testées). Le déficit pourrait être plus lourd qu'affiché.",
+        "hypotheses": [
           {
-            "description": "L'année de survenance 1996 concentre la contribution la plus négative au résultat technique (-591.66 k USD), suivie de 1991 (-92.91 k USD).",
+            "hypothese": "Le ratio est faussé par des anomalies de données",
+            "statut": "indeterminee",
+            "justification": "Pas d'anomalie critique, mais des avertissements : negative_paid_increment, paid_above_incurred, link_ratio_outlier, thin_volume.",
             "evidence_ids": [
               "EV-0002"
-            ],
-            "category": "accident_year"
+            ]
           },
           {
-            "description": "Le développement tardif est défavorable: facteur tardif pondéré 1.4825 et 6 années de survenance adverses.",
+            "hypothese": "Les sinistres dépassent à eux seuls les primes",
+            "statut": "confirmee",
+            "justification": "S/P ultime 228,5 % : la charge excède les primes avant tout frais.",
             "evidence_ids": [
-              "EV-0003"
-            ],
-            "category": "development"
+              "EV-0001"
+            ]
           },
           {
-            "description": "Le loss ratio (2.2851) est moins bon que la médiane de la branche (0.4929), avec des quartiles 0.3402 et 0.7084 sur 195 pairs.",
+            "hypothese": "Le déficit tient à l'hypothèse de frais",
+            "statut": "ecartee",
+            "justification": "Même sans frais, un S/P de 228,5 % rend le résultat négatif.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Une baisse des primes explique la dégradation",
+            "statut": "ecartee",
+            "justification": "Primes +90,9 % sur 1988-1997.",
             "evidence_ids": [
               "EV-0004"
-            ],
-            "category": "market"
+            ]
           },
           {
-            "description": "Entre 1988 et 1997, le loss ratio varie de 0.6027 (worse).",
+            "hypothese": "La sinistralité s'est dégradée dans le temps",
+            "statut": "confirmee",
+            "justification": "S/P de 61,4 % en 1988 à 121,6 % en 1997.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La perte est concentrée sur quelques années de survenance",
+            "statut": "confirmee",
+            "justification": "1996 (-592 k$) et 1991 (-93 k$) portent 74 % des pertes.",
+            "evidence_ids": [
+              "EV-0003"
+            ]
+          },
+          {
+            "hypothese": "Les provisions initiales étaient insuffisantes (mali de liquidation)",
+            "statut": "confirmee",
+            "justification": "Facteur tardif 1,48, 6 années adverses.",
             "evidence_ids": [
               "EV-0005"
+            ]
+          },
+          {
+            "hypothese": "Le déficit est un artefact de la méthode de projection",
+            "statut": "ecartee",
+            "justification": "Même signe pour les 5 méthodes (résultat entre -962 k$ et -283 k$) et représente 1,7 écarts-types de Mack.",
+            "evidence_ids": [
+              "EV-0006"
+            ]
+          },
+          {
+            "hypothese": "Le portefeuille est structurellement plus sinistré que ses pairs",
+            "statut": "confirmee",
+            "justification": "S/P 228,5 %, au-dessus du troisième quartile (médiane 49,3 %, Q1 34,0 %, Q3 70,8 %, 195 pairs).",
+            "evidence_ids": [
+              "EV-0007"
+            ]
+          },
+          {
+            "hypothese": "La projection est biaisée sur ce portefeuille",
+            "statut": "confirmee",
+            "justification": "Chain-ladder payé a historiquement sous-estimé (biais +17,3 %).",
+            "evidence_ids": [
+              "EV-0008"
+            ]
+          }
+        ],
+        "causes": [
+          {
+            "description": "S/P ultime 228,5 % : la charge excède les primes avant tout frais.",
+            "evidence_ids": [
+              "EV-0001"
+            ],
+            "category": "loss_ratio"
+          },
+          {
+            "description": "S/P de 61,4 % en 1988 à 121,6 % en 1997.",
+            "evidence_ids": [
+              "EV-0004"
             ],
             "category": "trend"
           },
           {
-            "description": "Le backtest au cutoff 1995 indique 2 années sous-provisionnées et 4 sur-provisionnées (écart agrégé 0.3875).",
+            "description": "1996 (-592 k$) et 1991 (-93 k$) portent 74 % des pertes.",
             "evidence_ids": [
-              "EV-0006"
+              "EV-0003"
+            ],
+            "category": "accident_year"
+          },
+          {
+            "description": "Facteur tardif 1,48, 6 années adverses.",
+            "evidence_ids": [
+              "EV-0005"
+            ],
+            "category": "development"
+          },
+          {
+            "description": "S/P 228,5 %, au-dessus du troisième quartile (médiane 49,3 %, Q1 34,0 %, Q3 70,8 %, 195 pairs).",
+            "evidence_ids": [
+              "EV-0007"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Chain-ladder payé a historiquement sous-estimé (biais +17,3 %).",
+            "evidence_ids": [
+              "EV-0008"
             ],
             "category": "backtest"
           }
@@ -1312,8 +2239,14 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Loss ratio",
+            "label": "S/P ultime",
             "value": 2.2851,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "S/P d'équilibre",
+            "value": 0.75,
             "unit": "ratio",
             "evidence_id": "EV-0001"
           },
@@ -1324,45 +2257,83 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Contribution résultat 1996",
+            "label": "Contribution 1996",
             "value": -591.6568,
             "unit": "k USD",
-            "evidence_id": "EV-0002"
-          },
-          {
-            "label": "Facteur de développement tardif",
-            "value": 1.4825,
-            "unit": "ratio",
             "evidence_id": "EV-0003"
           },
           {
-            "label": "Médiane loss ratio de la branche",
+            "label": "Effet primes 1993->1996",
+            "value": 9.8651,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Effet sinistralité 1993->1996",
+            "value": -621.9829,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Résultat minimum selon les méthodes",
+            "value": -961.7593,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Résultat maximum selon les méthodes",
+            "value": -283.25,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Écart-type de Mack des provisions",
+            "value": 514.6783,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Biais historique de la méthode de référence",
+            "value": 0.1727,
+            "unit": "ratio",
+            "evidence_id": "EV-0008"
+          },
+          {
+            "label": "Médiane S/P de la branche",
             "value": 0.4929,
             "unit": "ratio",
-            "evidence_id": "EV-0004"
+            "evidence_id": "EV-0007"
           }
         ],
         "limites": [
-          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
-          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
-          "La base ne contient ni sinistres individuels ni données de marché externes.",
-          "Backtest au cutoff 1995: 2 années sous-provisionnées et 4 sur-provisionnées (écart agrégé 0.3875)."
+          "Le taux de frais de 25 % est une hypothèse : la base ne contient pas de frais.",
+          "Base agrégée : ni fréquence, ni coût moyen, ni exposition, ni sinistres graves ; une hausse du S/P ne peut pas être attribuée plus finement.",
+          "Les ultimes sont des projections sans facteur de queue ; les triangles de faible volume donnent des facteurs instables."
+        ],
+        "prochaines_etapes": [
+          "Décomposer la charge en fréquence et coût moyen et isoler les sinistres graves (données détaillées non disponibles dans la base agrégée).",
+          "Rechercher les causes de la hausse du S/P : inflation des coûts, changement de mix, sélection, évolution juridique.",
+          "Revoir les provisions dossier des années adverses et la politique de provisionnement initial.",
+          "Comparer tarifs, garanties et sélection des risques avec les pairs.",
+          "Corriger ou pondérer la méthode à la lumière de son biais historique.",
+          "Examiner les coefficients de développement atypiques signalés et, si besoin, les exclure ou lisser les facteurs avant de retenir la projection."
         ],
         "explication_suffisante": true
       },
       "verification": {
         "sourced": true,
         "source_ratio": 1.0,
-        "total_numbers": 29,
-        "sourced_numbers": 29,
+        "total_numbers": 57,
+        "sourced_numbers": 57,
         "unsourced_numbers": [],
         "cited_evidence_ids": [
           "EV-0001",
-          "EV-0002",
           "EV-0003",
           "EV-0004",
           "EV-0005",
-          "EV-0006"
+          "EV-0006",
+          "EV-0007",
+          "EV-0008"
         ],
         "invalid_evidence_ids": [],
         "invalid_figures": [],
@@ -1408,45 +2379,141 @@
         "source_ratio": 1.0,
         "fully_correct": true
       },
-      "iterations": 7,
+      "iterations": 5,
       "stop_reason": "sufficient",
       "error": null,
-      "elapsed_seconds": 0.26,
+      "elapsed_seconds": 0.12,
       "final": {
-        "conclusion": "Le résultat technique est négatif (-179.28 k USD) pour des primes acquises de 367.00 k USD. La contribution la plus négative vient de l'année 1997 (-269.44 k USD). Le diagnostic de développement est late_development, et l'hypothèse de frais de 0.2500 reste explicite.",
-        "causes": [
+        "conclusion": "Le résultat technique est négatif (-179 k$ pour 367 k$ de primes) parce que le S/P ultime (123,8 %) dépasse le S/P d'équilibre (75,0 %, avec 25 % de frais). La charge sinistre dépasse à elle seule les primes : le portefeuille perd de l'argent avant même de payer ses frais.\n\nCe n'est pas un problème de primes : elles ont augmenté de 200,0 % sur 1988-1997. La sinistralité s'est nettement dégradée : le S/P passe de 186,7 % en 1988 à 673,8 % en 1997 ; de la meilleure année (1995) à la pire (1997), l'effet sinistralité vaut -302 k$ et l'effet primes -1 k$. Les primes n'ont pas suivi la hausse de la charge. La perte est concentrée : 1997 (-269 k$) et 1992 (-28 k$) portent 95 % des pertes.\n\nLes provisions initiales étaient insuffisantes : l'encouru a continué de monter après les premières évaluations (facteur tardif 1,38, 2 années adverses). Une partie de la perte est un mali de liquidation. Attention : le signe du résultat dépend de la méthode (2 négatives sur 5, résultat entre -179 k$ et 116 k$). Le déficit n'est pas établi tant que le choix de méthode n'est pas arbitré. Face au marché, le portefeuille est plus sinistré que ses pairs : S/P de 123,8 %, au-dessus du troisième quartile de la branche (médiane 49,3 %, Q1 34,0 %, Q3 70,8 %, 195 pairs).\n\nLes données sont exploitables, avec des points de vigilance (link_ratio_outlier, thin_volume, loss_ratio_out_of_range, incurred_release) qui rendent certains facteurs de développement instables. Point d'attention : par le passé, Chain-ladder payé a surestimé la charge (biais -4,0 % sur les coupures testées). Le déficit pourrait être surévalué ; la méthode la plus stable ici est Chain-ladder payé (5 dernières diagonales).",
+        "hypotheses": [
           {
-            "description": "L'année de survenance 1997 concentre la contribution la plus négative au résultat technique (-269.44 k USD), suivie de 1992 (-28.50 k USD).",
+            "hypothese": "Le ratio est faussé par des anomalies de données",
+            "statut": "indeterminee",
+            "justification": "Pas d'anomalie critique, mais des avertissements : link_ratio_outlier, thin_volume, loss_ratio_out_of_range, incurred_release.",
             "evidence_ids": [
               "EV-0002"
-            ],
-            "category": "accident_year"
+            ]
           },
           {
-            "description": "Le développement tardif est défavorable: facteur tardif pondéré 1.3826 et 2 années de survenance adverses.",
+            "hypothese": "Les sinistres dépassent à eux seuls les primes",
+            "statut": "confirmee",
+            "justification": "S/P ultime 123,8 % : la charge excède les primes avant tout frais.",
             "evidence_ids": [
-              "EV-0003"
-            ],
-            "category": "development"
+              "EV-0001"
+            ]
           },
           {
-            "description": "Le loss ratio (1.2385) est moins bon que la médiane de la branche (0.4929), avec des quartiles 0.3402 et 0.7084 sur 195 pairs.",
+            "hypothese": "Le déficit tient à l'hypothèse de frais",
+            "statut": "ecartee",
+            "justification": "Même sans frais, un S/P de 123,8 % rend le résultat négatif.",
+            "evidence_ids": [
+              "EV-0001"
+            ]
+          },
+          {
+            "hypothese": "Une baisse des primes explique la dégradation",
+            "statut": "ecartee",
+            "justification": "Primes +200,0 % sur 1988-1997.",
             "evidence_ids": [
               "EV-0004"
-            ],
-            "category": "market"
+            ]
           },
           {
-            "description": "Entre 1988 et 1997, le loss ratio varie de 4.8709 (worse).",
+            "hypothese": "La sinistralité s'est dégradée dans le temps",
+            "statut": "confirmee",
+            "justification": "S/P de 186,7 % en 1988 à 673,8 % en 1997.",
+            "evidence_ids": [
+              "EV-0004"
+            ]
+          },
+          {
+            "hypothese": "La perte est concentrée sur quelques années de survenance",
+            "statut": "confirmee",
+            "justification": "1997 (-269 k$) et 1992 (-28 k$) portent 95 % des pertes.",
+            "evidence_ids": [
+              "EV-0003"
+            ]
+          },
+          {
+            "hypothese": "Les provisions initiales étaient insuffisantes (mali de liquidation)",
+            "statut": "confirmee",
+            "justification": "Facteur tardif 1,38, 2 années adverses.",
             "evidence_ids": [
               "EV-0005"
+            ]
+          },
+          {
+            "hypothese": "Le déficit est un artefact de la méthode de projection",
+            "statut": "confirmee",
+            "justification": "2 méthodes négatives sur 5 ; résultat entre -179 k$ et 116 k$.",
+            "evidence_ids": [
+              "EV-0006"
+            ]
+          },
+          {
+            "hypothese": "Le portefeuille est structurellement plus sinistré que ses pairs",
+            "statut": "confirmee",
+            "justification": "S/P 123,8 %, au-dessus du troisième quartile (médiane 49,3 %, Q1 34,0 %, Q3 70,8 %, 195 pairs).",
+            "evidence_ids": [
+              "EV-0007"
+            ]
+          },
+          {
+            "hypothese": "La projection est biaisée sur ce portefeuille",
+            "statut": "confirmee",
+            "justification": "Chain-ladder payé a historiquement surestimé (biais -4,0 %) ; méthode la plus stable : Chain-ladder payé (5 dernières diagonales).",
+            "evidence_ids": [
+              "EV-0008"
+            ]
+          }
+        ],
+        "causes": [
+          {
+            "description": "S/P ultime 123,8 % : la charge excède les primes avant tout frais.",
+            "evidence_ids": [
+              "EV-0001"
+            ],
+            "category": "loss_ratio"
+          },
+          {
+            "description": "S/P de 186,7 % en 1988 à 673,8 % en 1997.",
+            "evidence_ids": [
+              "EV-0004"
             ],
             "category": "trend"
           },
           {
-            "description": "Le backtest au cutoff 1995 indique 2 années sous-provisionnées et 2 sur-provisionnées (écart agrégé 0.0577).",
+            "description": "1997 (-269 k$) et 1992 (-28 k$) portent 95 % des pertes.",
+            "evidence_ids": [
+              "EV-0003"
+            ],
+            "category": "accident_year"
+          },
+          {
+            "description": "Facteur tardif 1,38, 2 années adverses.",
+            "evidence_ids": [
+              "EV-0005"
+            ],
+            "category": "development"
+          },
+          {
+            "description": "2 méthodes négatives sur 5 ; résultat entre -179 k$ et 116 k$.",
             "evidence_ids": [
               "EV-0006"
+            ],
+            "category": "method"
+          },
+          {
+            "description": "S/P 123,8 %, au-dessus du troisième quartile (médiane 49,3 %, Q1 34,0 %, Q3 70,8 %, 195 pairs).",
+            "evidence_ids": [
+              "EV-0007"
+            ],
+            "category": "market"
+          },
+          {
+            "description": "Chain-ladder payé a historiquement surestimé (biais -4,0 %) ; méthode la plus stable : Chain-ladder payé (5 dernières diagonales).",
+            "evidence_ids": [
+              "EV-0008"
             ],
             "category": "backtest"
           }
@@ -1459,8 +2526,14 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Loss ratio",
+            "label": "S/P ultime",
             "value": 1.2385,
+            "unit": "ratio",
+            "evidence_id": "EV-0001"
+          },
+          {
+            "label": "S/P d'équilibre",
+            "value": 0.75,
             "unit": "ratio",
             "evidence_id": "EV-0001"
           },
@@ -1471,51 +2544,319 @@
             "evidence_id": "EV-0001"
           },
           {
-            "label": "Contribution résultat 1997",
+            "label": "Contribution 1997",
             "value": -269.4426,
             "unit": "k USD",
-            "evidence_id": "EV-0002"
-          },
-          {
-            "label": "Facteur de développement tardif",
-            "value": 1.3826,
-            "unit": "ratio",
             "evidence_id": "EV-0003"
           },
           {
-            "label": "Médiane loss ratio de la branche",
+            "label": "Effet primes 1995->1997",
+            "value": -1.4301,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Effet sinistralité 1995->1997",
+            "value": -301.6201,
+            "unit": "k USD",
+            "evidence_id": "EV-0004"
+          },
+          {
+            "label": "Résultat minimum selon les méthodes",
+            "value": -179.2765,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Résultat maximum selon les méthodes",
+            "value": 116.25,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Écart-type de Mack des provisions",
+            "value": 212.3821,
+            "unit": "k USD",
+            "evidence_id": "EV-0006"
+          },
+          {
+            "label": "Biais historique de la méthode de référence",
+            "value": -0.0398,
+            "unit": "ratio",
+            "evidence_id": "EV-0008"
+          },
+          {
+            "label": "Médiane S/P de la branche",
             "value": 0.4929,
             "unit": "ratio",
-            "evidence_id": "EV-0004"
+            "evidence_id": "EV-0007"
           }
         ],
         "limites": [
-          "Le taux de frais de 0.2500 est une hypothèse: le jeu CAS ne contient pas de frais.",
-          "Les ultimes sont des projections chain-ladder; les petits portefeuilles peuvent produire des facteurs instables.",
-          "La base ne contient ni sinistres individuels ni données de marché externes.",
-          "Backtest au cutoff 1995: 2 années sous-provisionnées et 2 sur-provisionnées (écart agrégé 0.0577)."
+          "Le taux de frais de 25 % est une hypothèse : la base ne contient pas de frais.",
+          "Base agrégée : ni fréquence, ni coût moyen, ni exposition, ni sinistres graves ; une hausse du S/P ne peut pas être attribuée plus finement.",
+          "Les ultimes sont des projections sans facteur de queue ; les triangles de faible volume donnent des facteurs instables."
+        ],
+        "prochaines_etapes": [
+          "Décomposer la charge en fréquence et coût moyen et isoler les sinistres graves (données détaillées non disponibles dans la base agrégée).",
+          "Rechercher les causes de la hausse du S/P : inflation des coûts, changement de mix, sélection, évolution juridique.",
+          "Revoir les provisions dossier des années adverses et la politique de provisionnement initial.",
+          "Arbitrer la méthode sur les années récentes (Bornhuetter-Ferguson) et documenter le choix.",
+          "Comparer tarifs, garanties et sélection des risques avec les pairs.",
+          "Corriger ou pondérer la méthode à la lumière de son biais historique.",
+          "Examiner les coefficients de développement atypiques signalés et, si besoin, les exclure ou lisser les facteurs avant de retenir la projection."
         ],
         "explication_suffisante": true
       },
       "verification": {
         "sourced": true,
         "source_ratio": 1.0,
-        "total_numbers": 29,
-        "sourced_numbers": 29,
+        "total_numbers": 63,
+        "sourced_numbers": 63,
         "unsourced_numbers": [],
         "cited_evidence_ids": [
           "EV-0001",
-          "EV-0002",
           "EV-0003",
           "EV-0004",
           "EV-0005",
-          "EV-0006"
+          "EV-0006",
+          "EV-0007",
+          "EV-0008"
         ],
         "invalid_evidence_ids": [],
         "invalid_figures": [],
         "tolerance": "1% relatif, plancher 0.01"
       },
       "trace_path": null
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "deficit_expense_driven",
+      "insurer": "State Farm Mut Grp",
+      "lob": "ppauto",
+      "question": "Pourquoi le résultat technique est-il négatif ?",
+      "tools": [
+        "get_kpis",
+        "data_quality",
+        "drill_down",
+        "trend_analysis",
+        "development_analysis",
+        "method_sensitivity",
+        "compare_to_market"
+      ],
+      "verdicts": {
+        "Le déficit tient à l'hypothèse de frais": true,
+        "Une baisse des primes explique la dégradation": true,
+        "Le déficit est un artefact de la méthode de projection": true
+      },
+      "checks": {
+        "routed": true,
+        "required_tools": true,
+        "no_forbidden_tools": true,
+        "verdicts": true,
+        "sourced": true,
+        "concluded": true
+      },
+      "passed": true,
+      "iterations": 4,
+      "elapsed_seconds": 0.11,
+      "conclusion": "Le résultat technique est négatif (-4 143 809 k$ pour 117 655 840 k$ de primes) parce que le S/P ultime (78,5 %) dépasse le S/P d'équilibre (75,0 %, avec 25 % de frais). Les sinistres seuls ne dépassent pas les primes : c'est l'hypothèse de frais de 25 % qui fait basculer le résultat. Il redeviendrait positif avec des frais inférieurs à 21,5 % des primes ; la conclusion dépend donc d'un paramètre que la base n'observe pas.\n\nCe n'est pas un problème de primes : elles ont augmenté de 91,1 % sur 1988-1997. Ce n'est pas une dérive récente : le S/P recule de 87,3 % à 73,3 % sur 1988-1997, mais 7 années sur 10 restent au-dessus de l'équilibre. Le niveau de sinistralité est structurellement trop élevé pour le tarif. La perte est diffuse et non accidentelle : 7 années négatives sur 10 ; les deux plus lourdes (1989 et 1990) n'en portent que 44 %.\n\nCe n'est pas une dérive des provisions : le facteur de développement tardif est de 0,98. Ce n'est pas un artefact de calcul : le résultat reste négatif avec les 5 méthodes testées (entre -5 121 802 k$ et -1 793 251 k$) et représente 7,5 écarts-types de Mack. Face au marché, le portefeuille est en ligne avec ses pairs (S/P de 78,5 %, entre les quartiles ; médiane 77,2 %, Q1 67,8 %, Q3 84,5 %, 117 pairs) : le déficit reflète aussi les conditions de la branche.\n\nLes données sont propres : aucune anomalie dans les primes ni dans les triangles."
+    },
+    {
+      "id": "negative_loss_ratio_is_data",
+      "insurer": "Baltica-Skandinavia Rein Co Of Amer",
+      "lob": "othliab",
+      "question": "Le S/P est négatif : pourquoi ?",
+      "tools": [
+        "get_kpis",
+        "data_quality",
+        "drill_down"
+      ],
+      "verdicts": {
+        "Le ratio est faussé par des anomalies de données": true
+      },
+      "checks": {
+        "routed": true,
+        "required_tools": true,
+        "no_forbidden_tools": true,
+        "verdicts": true,
+        "sourced": true,
+        "concluded": true
+      },
+      "passed": true,
+      "iterations": 3,
+      "elapsed_seconds": 0.04,
+      "conclusion": "Le S/P ultime calculé vaut -11,6 % et le résultat technique 149 k$, mais ces chiffres reposent sur des données anormales. Oui, le S/P ultime est négatif (-11,6 %) : la charge ultime totale (-20 k$) est elle-même négative. C'est un problème de données, pas un portefeuille rentable. Les données comportent 4 anomalies critiques (non_positive_premium, negative_cumulative_paid, negative_cumulative_incurred, negative_ultimate) : primes nulles ou négatives, montants de sinistres négatifs. Un S/P calculé sur ces montants ne mesure pas la rentabilité, il signale un problème de données à corriger avant toute analyse actuarielle.\n\nLa perte est concentrée : seule l'année 1990 est négative (-3 k$)."
+    },
+    {
+      "id": "loss_ratio_deterioration",
+      "insurer": "Physicians Recip Insurers",
+      "lob": "medmal",
+      "question": "Pourquoi ce portefeuille perd-il de l'argent ?",
+      "tools": [
+        "get_kpis",
+        "data_quality",
+        "drill_down",
+        "trend_analysis",
+        "development_analysis",
+        "method_sensitivity",
+        "compare_to_market",
+        "run_backtest"
+      ],
+      "verdicts": {
+        "Les sinistres dépassent à eux seuls les primes": true,
+        "La sinistralité s'est dégradée dans le temps": true,
+        "Les provisions initiales étaient insuffisantes (mali de liquidation)": true
+      },
+      "checks": {
+        "routed": true,
+        "required_tools": true,
+        "no_forbidden_tools": true,
+        "verdicts": true,
+        "sourced": true,
+        "concluded": true
+      },
+      "passed": true,
+      "iterations": 5,
+      "elapsed_seconds": 0.1,
+      "conclusion": "Le résultat technique est négatif (-520 518 k$ pour 928 718 k$ de primes) parce que le S/P ultime (131,1 %) dépasse le S/P d'équilibre (75,0 %, avec 25 % de frais). La charge sinistre dépasse à elle seule les primes : le portefeuille perd de l'argent avant même de payer ses frais.\n\nCe n'est pas un problème de primes : elles ont augmenté de 51,3 % sur 1988-1997. La sinistralité s'est nettement dégradée : le S/P passe de 80,1 % en 1988 à 261,4 % en 1997 ; de la meilleure année (1988) à la pire (1997), l'effet sinistralité vaut -200 876 k$ et l'effet primes -1 928 k$. Les primes n'ont pas suivi la hausse de la charge. La perte est concentrée : 1997 (-206 563 k$) et 1995 (-85 506 k$) portent 56 % des pertes.\n\nCe n'est pas une dérive des provisions : le facteur de développement tardif est de 0,92 ; la charge était connue dès l'origine (S/P encouru initial 146,9 %). Ce n'est pas un artefact de calcul : le résultat reste négatif avec les 5 méthodes testées (entre -520 518 k$ et -243 645 k$) et représente 4,9 écarts-types de Mack. Face au marché, le portefeuille est plus sinistré que ses pairs : S/P de 131,1 %, au-dessus du troisième quartile de la branche (médiane 62,0 %, Q1 50,4 %, Q3 75,3 %, 21 pairs).\n\nLes données sont exploitables, avec des points de vigilance (link_ratio_outlier, incurred_release) qui rendent certains facteurs de développement instables. Point d'attention : par le passé, Chain-ladder payé a surestimé la charge (biais -7,8 % sur les coupures testées). Le déficit pourrait être surévalué."
+    },
+    {
+      "id": "late_development",
+      "insurer": "Otsego Mut Fire Ins Co",
+      "lob": "othliab",
+      "question": "Le développement tardif des sinistres explique-t-il la perte ?",
+      "tools": [
+        "get_kpis",
+        "development_analysis",
+        "drill_down",
+        "run_backtest"
+      ],
+      "verdicts": {
+        "Les provisions initiales étaient insuffisantes (mali de liquidation)": true
+      },
+      "checks": {
+        "routed": true,
+        "required_tools": true,
+        "no_forbidden_tools": true,
+        "verdicts": true,
+        "sourced": true,
+        "concluded": true
+      },
+      "passed": true,
+      "iterations": 4,
+      "elapsed_seconds": 0.04,
+      "conclusion": "Oui : l'encouru a continué d'augmenter après les premières évaluations (facteur tardif 1,48, 6 années adverses). La charge sinistre dépasse à elle seule les primes : le portefeuille perd de l'argent avant même de payer ses frais.\n\nPoint d'attention : par le passé, Chain-ladder payé a sous-estimé la charge (biais +17,3 % sur les coupures testées). Le déficit pourrait être plus lourd qu'affiché."
+    },
+    {
+      "id": "method_reliability",
+      "insurer": "Physicians Recip Insurers",
+      "lob": "medmal",
+      "question": "La méthode chain-ladder est-elle fiable sur ce portefeuille ?",
+      "tools": [
+        "get_kpis",
+        "data_quality",
+        "run_backtest",
+        "method_sensitivity"
+      ],
+      "verdicts": {
+        "La projection est biaisée sur ce portefeuille": true
+      },
+      "checks": {
+        "routed": true,
+        "required_tools": true,
+        "no_forbidden_tools": true,
+        "verdicts": true,
+        "sourced": true,
+        "concluded": true
+      },
+      "passed": true,
+      "iterations": 3,
+      "elapsed_seconds": 0.06,
+      "conclusion": "Relancé à 3 dates passées (1994, 1995, 1996), Chain-ladder payé a eu tendance à surestimer la charge : son ultime a varié en moyenne de 7,8 % (biais -7,8 %), et les paiements observés représentent 84 % des paiements attendus. C'est malgré tout la plus stable des 5 méthodes testées. La charge sinistre dépasse à elle seule les primes : le portefeuille perd de l'argent avant même de payer ses frais.\n\nCe n'est pas un artefact de calcul : le résultat reste négatif avec les 5 méthodes testées (entre -520 518 k$ et -243 645 k$) et représente 4,9 écarts-types de Mack.\n\nLes données sont exploitables, avec des points de vigilance (link_ratio_outlier, incurred_release) qui rendent certains facteurs de développement instables."
+    },
+    {
+      "id": "reserve_uncertainty",
+      "insurer": "State Farm Mut Grp",
+      "lob": "ppauto",
+      "question": "Les provisions sont-elles suffisantes et avec quelle incertitude ?",
+      "tools": [
+        "get_kpis",
+        "data_quality",
+        "method_sensitivity",
+        "development_analysis",
+        "run_backtest"
+      ],
+      "verdicts": {
+        "Le déficit est un artefact de la méthode de projection": true
+      },
+      "checks": {
+        "routed": true,
+        "required_tools": true,
+        "no_forbidden_tools": true,
+        "verdicts": true,
+        "sourced": true,
+        "concluded": true
+      },
+      "passed": true,
+      "iterations": 4,
+      "elapsed_seconds": 0.06,
+      "conclusion": "Les provisions s'élèvent à 12 586 821 k$ (chain-ladder payé), dont 12 436 996 k$ de provisions dossier et 149 825 k$ d'IBNR. L'erreur de Mack est de 550 736 k$, soit un coefficient de variation de 4,4 %. Selon la méthode retenue, le résultat technique varie entre -5 121 802 k$ et -1 793 251 k$. Les sinistres seuls ne dépassent pas les primes : c'est l'hypothèse de frais de 25 % qui fait basculer le résultat. Il redeviendrait positif avec des frais inférieurs à 21,5 % des primes ; la conclusion dépend donc d'un paramètre que la base n'observe pas.\n\nCe n'est pas une dérive des provisions : le facteur de développement tardif est de 0,98. Ce n'est pas un artefact de calcul : le résultat reste négatif avec les 5 méthodes testées (entre -5 121 802 k$ et -1 793 251 k$) et représente 7,5 écarts-types de Mack.\n\nLes données sont propres : aucune anomalie dans les primes ni dans les triangles. La projection est fiable sur ce portefeuille : biais historique de -1,8 % pour Chain-ladder payé."
+    },
+    {
+      "id": "premium_question",
+      "insurer": "Camico Mut Ins Co",
+      "lob": "othliab",
+      "question": "Les primes ont-elles baissé ?",
+      "tools": [
+        "get_kpis",
+        "data_quality",
+        "trend_analysis",
+        "compare_periods"
+      ],
+      "verdicts": {
+        "Une baisse des primes explique la dégradation": true
+      },
+      "checks": {
+        "routed": true,
+        "required_tools": true,
+        "no_forbidden_tools": true,
+        "verdicts": true,
+        "sourced": true,
+        "concluded": true
+      },
+      "passed": true,
+      "iterations": 4,
+      "elapsed_seconds": 0.06,
+      "conclusion": "Non, les primes ont augmenté (+79,5 % entre 1988 et 1997). Entre la meilleure année (1995) et la pire (1996), le résultat varie de -2 261 k$, dont -2 208 k$ dus à la sinistralité et -53 k$ aux primes : c'est la sinistralité qui explique l'écart. La charge sinistre dépasse à elle seule les primes : le portefeuille perd de l'argent avant même de payer ses frais.\n\nCe n'est pas une dérive récente : le S/P recule de 811,5 % à 107,1 % sur 1988-1997, mais 8 années sur 10 restent au-dessus de l'équilibre. Le niveau de sinistralité est structurellement trop élevé pour le tarif.\n\nLes données sont exploitables, avec des points de vigilance (negative_paid_increment, paid_above_incurred, link_ratio_outlier, thin_volume) qui rendent certains facteurs de développement instables."
+    },
+    {
+      "id": "market_position",
+      "insurer": "Scpie Indemnity Co",
+      "lob": "medmal",
+      "question": "Comment ce portefeuille se situe-t-il par rapport au marché ?",
+      "tools": [
+        "get_kpis",
+        "compare_to_market",
+        "compare_to_market",
+        "trend_analysis"
+      ],
+      "verdicts": {
+        "Le portefeuille est structurellement plus sinistré que ses pairs": true
+      },
+      "checks": {
+        "routed": true,
+        "required_tools": true,
+        "no_forbidden_tools": true,
+        "verdicts": true,
+        "sourced": true,
+        "concluded": true
+      },
+      "passed": true,
+      "iterations": 3,
+      "elapsed_seconds": 0.06,
+      "conclusion": "Avec un S/P de 90,1 %, le portefeuille est plus sinistré que les 21 autres assureurs de la branche (médiane 62,0 %). Les sinistres seuls ne dépassent pas les primes : c'est l'hypothèse de frais de 25 % qui fait basculer le résultat. Il redeviendrait positif avec des frais inférieurs à 9,9 % des primes ; la conclusion dépend donc d'un paramètre que la base n'observe pas.\n\nLes primes ont baissé (-20,0 % sur 1988-1997), mais ce n'est pas l'effet principal : de la meilleure année (1988) à la pire (1996), l'effet sinistralité vaut -71 540 k$ et l'effet primes -5 950 k$. La sinistralité s'est nettement dégradée : le S/P passe de 57,4 % en 1988 à 110,4 % en 1997 ; de la meilleure année (1988) à la pire (1996), l'effet sinistralité vaut -71 540 k$ et l'effet primes -5 950 k$. Les primes n'ont pas suivi la hausse de la charge."
     }
   ]
 }
