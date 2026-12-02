@@ -85,6 +85,12 @@ def portfolio_kpis(
         worst_year = int(table["technical_result"].idxmin())
         best_year = int(table["technical_result"].idxmax())
 
+    paid = float(table["latest_paid"].fillna(0.0).sum())
+    incurred = float(table["latest_incurred"].fillna(0.0).sum())
+
+    def _ratio(numerator: float) -> float:
+        return float(numerator / premium) if premium != 0 else np.nan
+
     return {
         "insurer": portfolio.ref.insurer,
         "lob": portfolio.ref.lob,
@@ -101,12 +107,39 @@ def portfolio_kpis(
         "loss_ratio": float(loss_ratio) if np.isfinite(loss_ratio) else np.nan,
         "combined_ratio": float(combined_ratio) if np.isfinite(combined_ratio) else np.nan,
         "technical_margin": float(technical_margin) if np.isfinite(technical_margin) else np.nan,
+        # The "S/P" depends on its numerator: paid, incurred (paid + case
+        # reserves) or ultimate (incurred + IBNR).  All three are reported.
+        "paid_losses": paid,
+        "incurred_losses": incurred,
+        "case_reserves": incurred - paid,
+        "ibnr": ultimate - incurred,
+        "total_reserves": ultimate - paid,
+        "paid_loss_ratio": _ratio(paid),
+        "incurred_loss_ratio": _ratio(incurred),
+        "breakeven_loss_ratio": float(1.0 - expense_ratio),
+        # Expense ratio at which the result would be exactly zero (1 - S/P ultime).
+        "breakeven_expense_ratio": float(1.0 - loss_ratio) if np.isfinite(loss_ratio) else np.nan,
         "is_negative": bool(technical_result < 0),
         "n_negative_years": int((table["technical_result"] < 0).sum()),
         "worst_year": worst_year,
         "best_year": best_year,
         "fallback_count": int((~table["method"].isin(["chainladder"])).sum()),
         "missing_premium_count": int(table["premium"].isna().sum()),
+    }
+
+
+def decompose_change(row_a: pd.Series, row_b: pd.Series, expense_ratio: float) -> dict[str, float]:
+    """Exact split of the change in technical result between two years."""
+
+    p0, p1 = float(row_a["premium"]), float(row_b["premium"])
+    lr0, lr1 = float(row_a["loss_ratio"]), float(row_b["loss_ratio"])
+    volume = (p1 - p0) * (1 - expense_ratio - lr0)
+    loss_ratio = -p1 * (lr1 - lr0)
+    return {
+        "change_in_result": float(row_b["technical_result"] - row_a["technical_result"]),
+        "premium_effect": volume,
+        "loss_ratio_effect": loss_ratio,
+        "dominant_effect": "premium" if abs(volume) > abs(loss_ratio) else "loss_ratio",
     }
 
 
@@ -151,6 +184,7 @@ def compare_periods(
         "year_a": a,
         "year_b": b,
         "deltas": deltas,
+        "decomposition": decompose_change(table.loc[year_a], table.loc[year_b], expense_ratio),
         "loss_ratio_direction": "worse" if deltas["loss_ratio"] > 0 else "better",
         "technical_result_direction": "worse" if deltas["technical_result"] < 0 else "better",
         "expense_ratio_hypothesis": float(expense_ratio),

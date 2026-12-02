@@ -186,3 +186,28 @@ def test_web_rejects_unknown_portfolio_and_llm_without_configuration(monkeypatch
             },
         )
         assert unconfigured.status_code == 400
+
+
+def test_dashboard_and_methods_endpoints():
+    with TestClient(app) as client:
+        methods = client.get("/api/methods").json()["items"]
+        assert {"chainladder_paid", "bornhuetter_ferguson"} <= {item["name"] for item in methods}
+
+        response = client.get("/api/dashboard", params={"insurer": "State Farm Mut Grp", "lob": "ppauto"})
+        assert response.status_code == 200
+        payload = response.json()
+        sections = payload["sections"]
+        assert {"get_kpis", "data_quality", "trend_analysis", "method_sensitivity", "run_backtest", "triangles"} <= set(sections)
+        assert payload["errors"] == {}
+        assert len(sections["triangles"]["paid"]) == 10
+        assert payload["sources"]["get_kpis"]["run_id"]
+
+        # Opening the same portfolio again reads the stored run.
+        again = client.get("/api/dashboard", params={"insurer": "State Farm Mut Grp", "lob": "ppauto"}).json()
+        assert again["sources"]["method_sensitivity"]["cache"] == "memory"
+
+        assert client.get("/api/dashboard", params={"insurer": "Nobody", "lob": "ppauto"}).status_code == 404
+
+        index = client.get("/")
+        assert "/assets/app.js?v=" in index.text
+        assert index.headers["cache-control"] == "no-cache"

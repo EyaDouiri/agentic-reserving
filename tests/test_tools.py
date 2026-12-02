@@ -40,6 +40,9 @@ def test_all_investigation_tools_are_exposed_and_executable(toolbox):
         ("compare_periods", {"portfolio": PORTFOLIO, "year_a": 1990, "year_b": 1997}),
         ("development_analysis", {"portfolio": PORTFOLIO}),
         ("run_backtest", {"portfolio": PORTFOLIO, "cutoff_year": 1995}),
+        ("data_quality", {"portfolio": PORTFOLIO}),
+        ("trend_analysis", {"portfolio": PORTFOLIO}),
+        ("method_sensitivity", {"portfolio": PORTFOLIO}),
     ]
     for name, args in calls:
         result = toolbox.execute(name, args)
@@ -69,14 +72,52 @@ def test_development_and_backtest_outputs(toolbox):
     assert development["data"]["diagnosis"] == "no_major_development_issue"
     assert len(development["data"]["rows"]) == 10
 
-    backtest = toolbox.execute(
-        "run_backtest", {"portfolio": PORTFOLIO, "cutoff_year": 1995}
-    )
-    assert backtest["data"]["n_origins"] == 8
-    assert backtest["data"]["under_reserved_years"] == 2
-    assert backtest["data"]["over_reserved_years"] == 6
-    assert len(backtest["data"]["rows"]) == 8
-    assert len(backtest["data"]["factors"]) == 7
+    backtest = toolbox.execute("run_backtest", {"portfolio": PORTFOLIO, "cutoff_year": 1995})
+    data = backtest["data"]
+    assert data["cutoffs"] == [1995]
+    assert {row["method"] for row in data["results"]} >= {"chainladder_paid", "bornhuetter_ferguson"}
+    assert data["ranking"][0]["rank"] == 1
+    assert data["reference"]["method"] == "chainladder_paid"
+    assert data["detail"]["cutoff_year"] == 1995
+    assert len(data["detail"]["rows"]) == 8
+    assert backtest["source"]["run_id"]
+
+
+def test_results_are_read_from_the_store_not_recomputed():
+    from src.engine.store import ResultStore
+
+    store = ResultStore(directory=None)
+    first = ToolBox(store=store).execute("method_sensitivity", {"portfolio": PORTFOLIO})
+    second = ToolBox(store=store).execute("method_sensitivity", {"portfolio": PORTFOLIO})
+    assert first["source"]["cache"] == "computed"
+    assert second["source"]["cache"] == "memory"
+    assert first["source"]["run_id"] == second["source"]["run_id"]
+    assert first["data"] == second["data"]
+    # A different assumption is a different stored run.
+    third = ToolBox(expense_ratio=0.30, store=store).execute("method_sensitivity", {"portfolio": PORTFOLIO})
+    assert third["source"]["cache"] == "computed"
+    assert third["source"]["run_id"] != first["source"]["run_id"]
+
+
+def test_new_diagnostic_tools_expose_the_key_signals(toolbox):
+    kpis = toolbox.execute("get_kpis", {"portfolio": PORTFOLIO})["data"]
+    assert kpis["paid_loss_ratio"] < kpis["incurred_loss_ratio"] <= kpis["loss_ratio"] + 1e-3
+    assert kpis["breakeven_loss_ratio"] == 0.75
+    assert kpis["breakeven_expense_ratio"] == 0.2148
+
+    quality = toolbox.execute("data_quality", {"portfolio": PORTFOLIO})["data"]
+    assert quality["status"] == "ok"
+
+    trend = toolbox.execute("trend_analysis", {"portfolio": PORTFOLIO})["data"]
+    assert trend["premium_trend"] == "increasing"
+    assert trend["loss_ratio_trend"] == "decreasing"
+
+    methods = toolbox.execute("method_sensitivity", {"portfolio": PORTFOLIO})["data"]
+    assert methods["sign"] == "negative_for_all_methods"
+    assert methods["mack"]["total_se"] > 0
+
+    bad = toolbox.execute("method_sensitivity", {"portfolio": PORTFOLIO, "methods": ["nope"]})
+    assert bad["ok"] is False and "inconnues" in bad["error"]
 
 
 def test_tool_errors_are_returned_without_evidence(toolbox):
@@ -95,11 +136,13 @@ def test_tool_errors_are_returned_without_evidence(toolbox):
     assert toolbox.evidence == {}
 
 
-def test_tool_schemas_cover_six_tools_and_final_submission():
+def test_tool_schemas_cover_all_tools_and_final_submission():
     schemas = tool_schemas()
     names = [schema["function"]["name"] for schema in schemas]
     assert names == list(INVESTIGATION_TOOLS) + [FINAL_TOOL]
-    assert len(schemas) == 7
+    assert len(schemas) == 10
+    final = schemas[-1]["function"]["parameters"]
+    assert "hypotheses" in final["required"]
 
 
 def _conclusion(ids, sufficient=True):
@@ -135,8 +178,20 @@ def test_conclusion_validation_requires_two_valid_evidence_ids(toolbox):
     assert valid is False
     assert any("inconnue" in error for error in errors)
 
+    # A partial explanation is a legitimate answer when its limits are stated.
     valid, errors, _ = validate_conclusion(
         _conclusion(["EV-0001", "EV-0002"], sufficient=False), toolbox.evidence
     )
+    assert valid is True, errors
+
+    partial = _conclusion(["EV-0001", "EV-0002"], sufficient=False)
+    partial["limites"] = []
+    valid, errors, _ = validate_conclusion(partial, toolbox.evidence)
     assert valid is False
-    assert any("explication_suffisante" in error for error in errors)
+    assert any("partielle" in error for error in errors)
+
+    wrong_status = _conclusion(["EV-0001", "EV-0002"])
+    wrong_status["hypotheses"] = [{"hypothese": "Frais", "statut": "probable", "evidence_ids": ["EV-0001"]}]
+    valid, errors, _ = validate_conclusion(wrong_status, toolbox.evidence)
+    assert valid is False
+    assert any("statut" in error for error in errors)

@@ -40,9 +40,19 @@ def accident_year_drilldown(
                 "rank": rank,
             }
         )
+    negative = [row for row in rows if row["technical_result"] < 0]
+    losses = sum(row["technical_result"] for row in negative)
+    top_two = sum(row["technical_result"] for row in negative[:2])
     return {
         "dimension": "accident_year",
         "rows": rows,
+        "n_negative_years": len(negative),
+        "n_years": len(rows),
+        "sum_of_negative_results": float(losses),
+        "top_two_share_of_losses": float(top_two / losses) if losses else None,
+        # Concentrated: the two worst years carry at least half of all the
+        # negative contributions (trivially true with one or two loss years).
+        "concentrated": bool(losses and top_two / losses >= 0.5),
         "total": {
             "premium": float(table["premium"].sum()),
             "ultimate_losses": float(table["ultimate"].sum()),
